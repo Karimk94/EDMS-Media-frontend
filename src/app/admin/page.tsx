@@ -11,6 +11,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useTranslations } from "../hooks/useTranslations";
 import UploadPerformanceTab from "./components/UploadPerformanceTab";
 import LoginLogsTab from "./components/LoginLogsTab";
+import PeopleTab from "./components/PeopleTab";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -207,7 +208,7 @@ export default function AdminPage() {
     } | null>(null);
     const [expandedErrorRows, setExpandedErrorRows] = useState<Record<number, boolean>>({});
     const [queueViewFilter, setQueueViewFilter] = useState<'failed' | 'in_progress' | 'queued'>('failed');
-    const [activeAdminTab, setActiveAdminTab] = useState<'users' | 'worker' | 'performance' | 'logins'>('users');
+    const [activeAdminTab, setActiveAdminTab] = useState<'users' | 'people' | 'worker' | 'performance' | 'logins'>('users');
 
     const router = useRouter();
     const { showToast } = useToast();
@@ -223,8 +224,8 @@ export default function AdminPage() {
             setIsUpperAdmin(upper);
             setIsLoading(false);
             if (!upper) {
-                // Normal admins can only access the worker tab
-                setActiveAdminTab('worker');
+                // Normal admins can access the worker and people tabs
+                setActiveAdminTab((prev) => (prev === 'worker' || prev === 'people' ? prev : 'worker'));
             }
         } else if (!checkingAccess && !accessData) {
             setIsLoading(false); // Finished checking, no data (error handled by query)
@@ -497,7 +498,7 @@ export default function AdminPage() {
     return (
         <div className="p-6">
             <div className="max-w-6xl mx-auto">
-                <div className="mb-4 flex items-center gap-2">
+                <div className="mb-4 flex items-center gap-2 flex-wrap">
                     {isUpperAdmin && (
                         <button
                             onClick={() => setActiveAdminTab('users')}
@@ -527,6 +528,12 @@ export default function AdminPage() {
                         className={`px-3 py-2 rounded-md text-sm font-medium ${activeAdminTab === 'worker' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}`}
                     >
                         {t('worker') || 'Worker'}
+                    </button>
+                    <button
+                        onClick={() => setActiveAdminTab('people')}
+                        className={`px-3 py-2 rounded-md text-sm font-medium ${activeAdminTab === 'people' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}`}
+                    >
+                        {t('adminPeople') || 'People'}
                     </button>
                 </div>
 
@@ -737,6 +744,11 @@ export default function AdminPage() {
                 {/* Login History Tab (Upper-level admins only) */}
                 {isUpperAdmin && activeAdminTab === 'logins' && (
                     <LoginLogsTab />
+                )}
+
+                {/* People Tab (Normal & Upper admins) */}
+                {activeAdminTab === 'people' && (
+                    <PeopleTab />
                 )}
 
                 {/* Users Table Card (Upper-level admins only) */}

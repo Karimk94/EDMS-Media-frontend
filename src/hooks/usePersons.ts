@@ -7,6 +7,8 @@ export interface Person {
     name_english: string;
     name_arabic?: string;
     user_id?: string;
+    has_thumbnail?: boolean;
+    thumbnail_version?: number | null;
 }
 
 export interface Group {
@@ -22,6 +24,9 @@ export interface PersonOption {
     type?: 'person' | 'group';
     fullData?: any;
     isFixed?: boolean;
+    personId?: number | string;
+    has_thumbnail?: boolean;
+    thumbnail_version?: number | null;
 }
 
 interface PersonsResponse {

@@ -46,6 +46,32 @@ export interface PersonResult {
     name: string;
 }
 
+export interface LkpPerson {
+    system_id: number;
+    name_english: string;
+    name_arabic: string;
+    last_update: string | null;
+    has_thumbnail?: boolean;
+    thumbnail_version?: number | null;
+}
+
+export interface LkpPersonsResponse {
+    persons: LkpPerson[];
+    total: number;
+    has_more: boolean;
+}
+
+export interface CreateLkpPersonParams {
+    name_english: string;
+    name_arabic?: string;
+}
+
+export interface UpdateLkpPersonParams {
+    system_id: number;
+    name_english: string;
+    name_arabic?: string;
+}
+
 interface UsersResponse {
     users: EdmsUser[];
     total: number;
@@ -602,9 +628,77 @@ export function useAdmin() {
         placeholderData: (previousData) => previousData,
     });
 
+    const invalidatePersonQueries = () => {
+        queryClient.invalidateQueries({ queryKey: ['adminPersons'] });
+        queryClient.invalidateQueries({ queryKey: ['persons'] });
+        queryClient.invalidateQueries({ queryKey: ['allTags'] });
+        queryClient.invalidateQueries({ queryKey: ['documentTags'] });
+        queryClient.invalidateQueries({ queryKey: ['documentTagsBatch'] });
+    };
+
+    const useLkpPersons = (
+        page: number,
+        search: string = '',
+        sortBy: string = 'name_english',
+        sortOrder: 'asc' | 'desc' = 'asc',
+        enabled: boolean = true
+    ) => useQuery({
+        queryKey: ['adminPersons', page, search, sortBy, sortOrder],
+        queryFn: async (): Promise<LkpPersonsResponse> => {
+            const params = new URLSearchParams({
+                search,
+                page: String(page),
+                limit: '20',
+                sort_by: sortBy,
+                sort_order: sortOrder,
+            });
+            return apiClient.get(`/api/admin/persons?${params.toString()}`);
+        },
+        enabled,
+        placeholderData: (previousData) => previousData,
+    });
+
+    const addLkpPersonMutation = useMutation({
+        mutationFn: async (params: CreateLkpPersonParams) => {
+            return apiClient.post('/api/admin/persons', params);
+        },
+        onSuccess: invalidatePersonQueries,
+    });
+
+    const updateLkpPersonMutation = useMutation({
+        mutationFn: async ({ system_id, ...body }: UpdateLkpPersonParams) => {
+            return apiClient.put(`/api/admin/persons/${system_id}`, body);
+        },
+        onSuccess: invalidatePersonQueries,
+    });
+
+    const deleteLkpPersonMutation = useMutation({
+        mutationFn: async (systemId: number) => {
+            return apiClient.delete(`/api/admin/persons/${systemId}`);
+        },
+        onSuccess: invalidatePersonQueries,
+    });
+
+    const uploadPersonThumbnailMutation = useMutation({
+        mutationFn: async ({ systemId, file }: { systemId: number; file: File }) => {
+            const formData = new FormData();
+            formData.append('file', file);
+            return apiClient.post(`/api/admin/persons/${systemId}/thumbnail`, formData);
+        },
+        onSuccess: invalidatePersonQueries,
+    });
+
+    const deletePersonThumbnailMutation = useMutation({
+        mutationFn: async (systemId: number) => {
+            return apiClient.delete(`/api/admin/persons/${systemId}/thumbnail`);
+        },
+        onSuccess: invalidatePersonQueries,
+    });
+
     return {
         useCheckAccess,
         useLoginHistory,
+        useLkpPersons,
         useUsers,
         useSecurityLevels,
         useSearchPeople,
@@ -647,5 +741,15 @@ export function useAdmin() {
         upsertTabPermission: upsertTabPermissionMutation.mutateAsync,
         isUpsertingTabPermission: upsertTabPermissionMutation.isPending,
         initTabPermissions: initTabPermissionsMutation.mutateAsync,
+        addLkpPerson: addLkpPersonMutation.mutateAsync,
+        isAddingLkpPerson: addLkpPersonMutation.isPending,
+        updateLkpPerson: updateLkpPersonMutation.mutateAsync,
+        isUpdatingLkpPerson: updateLkpPersonMutation.isPending,
+        deleteLkpPerson: deleteLkpPersonMutation.mutateAsync,
+        isDeletingLkpPerson: deleteLkpPersonMutation.isPending,
+        uploadPersonThumbnail: uploadPersonThumbnailMutation.mutateAsync,
+        isUploadingPersonThumbnail: uploadPersonThumbnailMutation.isPending,
+        deletePersonThumbnail: deletePersonThumbnailMutation.mutateAsync,
+        isDeletingPersonThumbnail: deletePersonThumbnailMutation.isPending,
     };
 }

@@ -7,6 +7,7 @@ import { AsyncPaginate } from 'react-select-async-paginate';
 import Image from 'next/image';
 import { fetchPersons } from '../../hooks/usePersons';
 import { PersonOption } from '../../models/PersonOption';
+import { PersonAvatar } from './PersonAvatar';
 
 import { AdvancedFiltersProps, DateRangePickerProps } from '../../interfaces/PropsInterfaces';
 
@@ -161,7 +162,9 @@ export const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
           value: person.id,
           label,
           name_english: person.name_english,
-          name_arabic: person.name_arabic
+          name_arabic: person.name_arabic,
+          has_thumbnail: Boolean(person.has_thumbnail),
+          thumbnail_version: person.thumbnail_version ?? null,
         };
       });
 
@@ -254,6 +257,23 @@ export const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
                 value={selectedPerson}
                 loadOptions={loadPersonOptions}
                 onChange={(value) => setSelectedPerson(value as PersonOption[])}
+                formatOptionLabel={(option: any, { context }: { context: string }) => {
+                  if (context === 'menu' || option?.has_thumbnail) {
+                    return (
+                      <div className="flex items-center gap-2 min-w-0">
+                        <PersonAvatar
+                          systemId={option.value}
+                          name={option.name_english || option.label}
+                          hasThumbnail={option.has_thumbnail}
+                          thumbnailVersion={option.thumbnail_version}
+                          size="sm"
+                        />
+                        <span className="truncate">{option.label}</span>
+                      </div>
+                    );
+                  }
+                  return <span className="truncate">{option.label}</span>;
+                }}
                 isClearable
                 placeholder={t('searchForPerson')}
                 additional={{

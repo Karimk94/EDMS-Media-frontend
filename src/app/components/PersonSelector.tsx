@@ -5,6 +5,7 @@ import { GroupBase, OptionsOrGroups } from 'react-select';
 import { PersonOption } from '../../models/PersonOption';
 import { fetchGroups, fetchGroupMembers, fetchPersons } from '../../hooks/usePersons';
 import { PersonSelectorProps } from '../../interfaces/PropsInterfaces';
+import { PersonAvatar } from './PersonAvatar';
 
 const CreatableAsyncPaginate = withAsyncPaginate(Creatable) as any;
 
@@ -68,6 +69,10 @@ export const PersonSelector: React.FC<PersonSelectorProps> = ({ apiURL, value, o
             value: val,
             label,
             type: 'person',
+            personId: person.id,
+            name_english: person.name_english,
+            has_thumbnail: Boolean(person.has_thumbnail),
+            thumbnail_version: person.thumbnail_version ?? null,
             fullData: { USER_ID: person.user_id || person.name_english, FULL_NAME: person.name_english }
           };
         });
@@ -188,6 +193,23 @@ export const PersonSelector: React.FC<PersonSelectorProps> = ({ apiURL, value, o
         onChange={handleChange}
         onCreateOption={handleCreate}
         formatCreateLabel={(inputValue: string) => `➕ Add "${inputValue}"`}
+        formatOptionLabel={(option: any) => {
+          if (mode === 'persons' && option?.type === 'person' && !option.__isNew__) {
+            return (
+              <div className="flex items-center gap-2 min-w-0">
+                <PersonAvatar
+                  systemId={option.personId}
+                  name={option.name_english || option.label}
+                  hasThumbnail={option.has_thumbnail}
+                  thumbnailVersion={option.thumbnail_version}
+                  size="sm"
+                />
+                <span className="truncate">{option.label}</span>
+              </div>
+            );
+          }
+          return <span className="truncate">{option.label}</span>;
+        }}
         placeholder={mode === 'persons' ? "Search or add person..." : (selectedGroup ? "Search person..." : "Select a group...")}
         debounceTimeout={300}
         additional={{
