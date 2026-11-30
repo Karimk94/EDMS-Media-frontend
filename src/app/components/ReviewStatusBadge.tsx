@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import { withBasePath } from '../../lib/basePath';
 
 interface ReviewStatusBadgeProps {
     status: 'pending' | 'ready_for_review' | 'verified';
@@ -10,18 +11,18 @@ interface ReviewStatusBadgeProps {
 export const ReviewStatusBadge: React.FC<ReviewStatusBadgeProps> = ({ status, t, absolute = true }) => {
     // Not analysed yet -> yellow hourglass (sand timer clock)
     let bgColor = 'bg-yellow-100 dark:bg-yellow-900/30';
-    let iconSrc = '/icons/status-pending.svg';
+    let iconSrc = withBasePath('/icons/status-pending.svg');
     let label = t('statusPending') || 'Not Analysed Yet';
 
     if (status === 'ready_for_review') {
         // Ready for verification -> orange magnifying glass
         bgColor = 'bg-orange-100 dark:bg-orange-900/30';
-        iconSrc = '/icons/status-ready.svg';
+        iconSrc = withBasePath('/icons/status-ready.svg');
         label = t('statusReady') || 'Ready to Verify';
     } else if (status === 'verified') {
         // Completed -> green check
         bgColor = 'bg-green-100 dark:bg-green-900/30';
-        iconSrc = '/icons/status-completed.svg';
+        iconSrc = withBasePath('/icons/status-completed.svg');
         label = t('statusVerified') || 'Completed';
     }
 

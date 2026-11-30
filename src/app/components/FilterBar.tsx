@@ -7,6 +7,7 @@ import { AdvancedFilters } from './AdvancedFilters';
 import { TagFilter } from './TagFilter';
 import { YearFilter } from './YearFilter';
 import { Spinner } from './Spinner';
+import { withBasePath } from '../../lib/basePath';
 
 interface FilterBarProps {
     apiURL: string;
@@ -82,7 +83,7 @@ export function FilterBar({
                         className="px-3 py-2 bg-gray-200 text-gray-700 text-xs font-medium rounded-md hover:bg-red-100 hover:text-red-700 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-red-900 dark:hover:text-red-300 transition flex items-center gap-1 shadow-sm"
                         title="Clear all active filters"
                     >
-                        <Image src="/icons/close.svg" alt="" width={16} height={16} className="dark:invert" />
+                        <Image src={withBasePath('/icons/close.svg')} alt="" width={16} height={16} className="dark:invert" />
                         {t('clearFilters')}
                     </button>
                 )}

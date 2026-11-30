@@ -12,6 +12,7 @@ import { useTranslations } from "../hooks/useTranslations";
 import UploadPerformanceTab from "./components/UploadPerformanceTab";
 import LoginLogsTab from "./components/LoginLogsTab";
 import PeopleTab from "./components/PeopleTab";
+import { withBasePath } from "../../lib/basePath";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -772,10 +773,10 @@ export default function AdminPage() {
                                     placeholder={t('searchUsers') || "Search users or names..."}
                                     className="w-full sm:w-64 px-3 py-2 pl-9 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                                 />
-                                <Image src="/search-icon.svg" alt="" width={16} height={16} className="absolute left-3 top-2.5 h-4 w-4 text-gray-400 dark:invert" />
+                                <Image src={withBasePath('/search-icon.svg')} alt="" width={16} height={16} className="absolute left-3 top-2.5 h-4 w-4 text-gray-400 dark:invert" />
                                 {isLoadingUsers && (
                                     <div className="absolute right-3 top-2.5">
-                                        <Image src="/icons/spinner.svg" alt="" width={16} height={16} className="animate-spin h-4 w-4" />
+                                        <Image src={withBasePath('/icons/spinner.svg')} alt="" width={16} height={16} className="animate-spin h-4 w-4" />
                                     </div>
                                 )}
                             </div>
@@ -784,7 +785,7 @@ export default function AdminPage() {
                                 onClick={() => setShowAddModal(true)}
                                 className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center gap-2 text-sm font-medium"
                             >
-                                <Image src="/icons/plus.svg" alt="" width={16} height={16} className="h-4 w-4 invert" />
+                                <Image src={withBasePath('/icons/plus.svg')} alt="" width={16} height={16} className="h-4 w-4 invert" />
                                 {t('addUser') || 'Add User'}
                             </button>
                         </div>
@@ -948,7 +949,7 @@ export default function AdminPage() {
                                 onClick={closeAddModal}
                                 className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
                             >
-                                <Image src="/icons/close.svg" alt="" width={24} height={24} className="h-6 w-6 dark:invert" />
+                                <Image src={withBasePath('/icons/close.svg')} alt="" width={24} height={24} className="h-6 w-6 dark:invert" />
                             </button>
                         </div>
 
@@ -971,7 +972,7 @@ export default function AdminPage() {
                                 />
                                 {isSearching && (
                                     <div className="absolute right-4 top-11 text-gray-400">
-                                        <Image src="/icons/spinner.svg" alt="" width={20} height={20} className="animate-spin h-5 w-5" />
+                                        <Image src={withBasePath('/icons/spinner.svg')} alt="" width={20} height={20} className="animate-spin h-5 w-5" />
                                     </div>
                                 )}
                                 {searchResults.length > 0 && !selectedPerson && (
@@ -1012,7 +1013,7 @@ export default function AdminPage() {
                                         }}
                                         className="text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-200"
                                     >
-                                        <Image src="/icons/close.svg" alt="" width={20} height={20} className="h-5 w-5 dark:invert" />
+                                        <Image src={withBasePath('/icons/close.svg')} alt="" width={20} height={20} className="h-5 w-5 dark:invert" />
                                     </button>
                                 </div>
                             )}
@@ -1162,7 +1163,7 @@ export default function AdminPage() {
                             >
                                 {isAddingUser ? (
                                     <>
-                                        <Image src="/icons/spinner.svg" alt="" width={16} height={16} className="animate-spin h-4 w-4 invert" />
+                                        <Image src={withBasePath('/icons/spinner.svg')} alt="" width={16} height={16} className="animate-spin h-4 w-4 invert" />
                                         Adding...
                                     </>
                                 ) : (
@@ -1187,7 +1188,7 @@ export default function AdminPage() {
                                 onClick={closeEditModal}
                                 className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
                             >
-                                <Image src="/icons/close.svg" alt="" width={24} height={24} className="h-6 w-6 dark:invert" />
+                                <Image src={withBasePath('/icons/close.svg')} alt="" width={24} height={24} className="h-6 w-6 dark:invert" />
                             </button>
                         </div>
 
@@ -1364,7 +1365,7 @@ export default function AdminPage() {
                             {editTarget.security_level === 'Admin' && (
                                 <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
                                     <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                                        <Image src="/icons/info.svg" alt="" width={16} height={16} className="h-4 w-4 dark:invert" />
+                                        <Image src={withBasePath('/icons/info.svg')} alt="" width={16} height={16} className="h-4 w-4 dark:invert" />
                                         Admin users have full access to all tabs.
                                     </div>
                                 </div>
@@ -1387,7 +1388,7 @@ export default function AdminPage() {
                             >
                                 {isUpdatingUser ? (
                                     <>
-                                        <Image src="/icons/spinner.svg" alt="" width={16} height={16} className="animate-spin h-4 w-4 invert" />
+                                        <Image src={withBasePath('/icons/spinner.svg')} alt="" width={16} height={16} className="animate-spin h-4 w-4 invert" />
                                         Saving...
                                     </>
                                 ) : (

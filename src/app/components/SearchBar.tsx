@@ -3,6 +3,7 @@ import Image from 'next/image';
 
 import { SearchBarProps } from '../../interfaces/PropsInterfaces';
 import { Spinner } from './Spinner';
+import { withBasePath } from '../../lib/basePath';
 
 export const SearchBar: React.FC<SearchBarProps> = ({ onSearch, t, lang, isLoading }) => {
   const [input, setInput] = useState('');
@@ -54,7 +55,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSearch, t, lang, isLoadi
                       ${lang === 'ar' ? 'left-[68px]' : 'right-[68px]'}`}
           aria-label="Clear search"
         >
-          <Image src="/icons/close.svg" alt="" width={20} height={20} className="dark:invert" />
+          <Image src={withBasePath('/icons/close.svg')} alt="" width={20} height={20} className="dark:invert" />
         </button>
       )}
 
@@ -69,7 +70,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ onSearch, t, lang, isLoadi
         {isLoading ? (
           <Spinner size="xs" />
         ) : (
-          <Image src="/search-icon.svg" alt="" width={20} height={20} className="dark:invert" />
+          <Image src={withBasePath('/search-icon.svg')} alt="" width={20} height={20} className="dark:invert" />
         )}
       </button>
     </div>

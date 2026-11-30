@@ -9,6 +9,7 @@ import { useToast } from "../../context/ToastContext";
 import { useTranslations } from "../../hooks/useTranslations";
 import { PersonAvatar } from "../../components/PersonAvatar";
 import { Spinner } from "../../components/Spinner";
+import { withBasePath } from "../../../lib/basePath";
 
 const ITEMS_PER_PAGE = 20;
 const MAX_THUMBNAIL_BYTES = 10 * 1024 * 1024;
@@ -311,7 +312,7 @@ export default function PeopleTab() {
                             className="w-full sm:w-72 px-3 py-2 pl-9 pr-8 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                         />
                         <Image
-                            src="/search-icon.svg"
+                            src={withBasePath('/search-icon.svg')}
                             alt=""
                             width={16}
                             height={16}
@@ -319,7 +320,7 @@ export default function PeopleTab() {
                         />
                         {isFetching ? (
                             <div className="absolute right-2.5 top-2.5">
-                                <Image src="/icons/spinner.svg" alt="" width={16} height={16} className="animate-spin h-4 w-4" />
+                                <Image src={withBasePath('/icons/spinner.svg')} alt="" width={16} height={16} className="animate-spin h-4 w-4" />
                             </div>
                         ) : search ? (
                             <button
@@ -328,7 +329,7 @@ export default function PeopleTab() {
                                 aria-label={t("clear") || "Clear"}
                                 className="absolute right-2.5 top-2.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
                             >
-                                <Image src="/icons/close.svg" alt="" width={16} height={16} className="h-4 w-4 dark:invert" />
+                                <Image src={withBasePath('/icons/close.svg')} alt="" width={16} height={16} className="h-4 w-4 dark:invert" />
                             </button>
                         ) : null}
                     </div>
@@ -338,7 +339,7 @@ export default function PeopleTab() {
                         onClick={openAddModal}
                         className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center justify-center gap-2 text-sm font-medium whitespace-nowrap"
                     >
-                        <Image src="/icons/plus.svg" alt="" width={16} height={16} className="h-4 w-4 invert" />
+                        <Image src={withBasePath('/icons/plus.svg')} alt="" width={16} height={16} className="h-4 w-4 invert" />
                         {t("addPerson") || "Add Person"}
                     </button>
                 </div>
@@ -522,7 +523,7 @@ export default function PeopleTab() {
                                 className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 disabled:opacity-50"
                                 aria-label={t("close") || "Close"}
                             >
-                                <Image src="/icons/close.svg" alt="" width={24} height={24} className="h-6 w-6 dark:invert" />
+                                <Image src={withBasePath('/icons/close.svg')} alt="" width={24} height={24} className="h-6 w-6 dark:invert" />
                             </button>
                         </div>
 
@@ -673,7 +674,7 @@ export default function PeopleTab() {
                                 >
                                     {isSubmitting ? (
                                         <>
-                                            <Image src="/icons/spinner.svg" alt="" width={16} height={16} className="animate-spin h-4 w-4 invert" />
+                                            <Image src={withBasePath('/icons/spinner.svg')} alt="" width={16} height={16} className="animate-spin h-4 w-4 invert" />
                                             {modalState.mode === "add" ? (t("adding") || "Adding...") : (t("saving") || "Saving...")}
                                         </>
                                     ) : modalState.mode === "add" ? (

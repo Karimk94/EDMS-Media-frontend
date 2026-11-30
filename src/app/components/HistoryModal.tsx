@@ -2,6 +2,7 @@ import React from 'react';
 import { useAdmin } from '../../hooks/useAdmin';
 import { Spinner } from './Spinner';
 import Image from 'next/image';
+import { withBasePath } from '../../lib/basePath';
 
 interface HistoryModalProps {
     isOpen: boolean;
@@ -33,7 +34,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ isOpen, onClose, doc
                         onClick={onClose}
                         className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
                     >
-                        <Image src="/icons/close.svg" width={20} height={20} alt="Close" className="dark:invert" />
+                        <Image src={withBasePath('/icons/close.svg')} width={20} height={20} alt="Close" className="dark:invert" />
                     </button>
                 </div>
 
@@ -83,7 +84,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ isOpen, onClose, doc
                         </div>
                     ) : (
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500 dark:text-gray-400">
-                            <Image src="/admin-icon.svg" width={48} height={48} alt="No history" className="dark:invert opacity-20 mb-4" />
+                            <Image src={withBasePath('/admin-icon.svg')} width={48} height={48} alt="No history" className="dark:invert opacity-20 mb-4" />
                             <p>{t('noHistoryFound') || 'No activity history found for this item.'}</p>
                         </div>
                     )}

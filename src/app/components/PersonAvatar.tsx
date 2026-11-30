@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { withBasePath } from "../../lib/basePath";
 
 interface PersonAvatarProps {
     systemId?: number | string | null;
@@ -39,9 +40,9 @@ export const PersonAvatar: React.FC<PersonAvatarProps> = ({
 
     const serverSrc =
         systemId != null && systemId !== "" && hasThumbnail
-            ? `/api/persons/${encodeURIComponent(String(systemId))}/thumbnail${
+            ? withBasePath(`/api/persons/${encodeURIComponent(String(systemId))}/thumbnail${
                   thumbnailVersion ? `?v=${thumbnailVersion}` : ""
-              }`
+              }`)
             : null;
 
     const activeSrc = previewSrc || serverSrc;

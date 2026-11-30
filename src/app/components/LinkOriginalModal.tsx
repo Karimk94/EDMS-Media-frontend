@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { useToast } from '../context/ToastContext';
 import { apiClient } from '../../lib/apiClient';
+import { withBasePath } from '../../lib/basePath';
 
 interface LinkOriginalModalProps {
   isOpen: boolean;
@@ -201,7 +202,7 @@ export const LinkOriginalModal: React.FC<LinkOriginalModalProps> = ({
             disabled={isSubmitting}
             className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-slate-800"
           >
-            <Image src="/icons/close.svg" alt="" width={20} height={20} className="invert" />
+            <Image src={withBasePath('/icons/close.svg')} alt="" width={20} height={20} className="invert" />
           </button>
         </div>
 
@@ -299,7 +300,7 @@ export const LinkOriginalModal: React.FC<LinkOriginalModalProps> = ({
                 </div>
               ) : (
                 <div className="flex flex-col items-center">
-                  <Image src="/upload.svg" alt="" width={32} height={32} className="opacity-40 invert mb-2" />
+                  <Image src={withBasePath('/upload.svg')} alt="" width={32} height={32} className="opacity-40 invert mb-2" />
                   <p className="text-xs text-gray-300 font-medium">
                     {t('dragDropOriginal') || 'Drag & drop unedited original file here, or click to browse'}
                   </p>
@@ -353,7 +354,7 @@ export const LinkOriginalModal: React.FC<LinkOriginalModalProps> = ({
                   </>
                 ) : (
                   <>
-                    <Image src="/upload.svg" alt="" width={14} height={14} className="invert" />
+                    <Image src={withBasePath('/upload.svg')} alt="" width={14} height={14} className="invert" />
                     {t('uploadAndLink') || 'Upload & Link Original'}
                   </>
                 )}

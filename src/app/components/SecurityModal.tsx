@@ -9,6 +9,7 @@ import { useGroups, fetchGroupMembers } from '../../hooks/usePersons';
 import { useTrustees, useSecurityMutation } from '../../hooks/useSecurity';
 import { useAuth } from '../../hooks/useAuth';
 import { InfiniteSelect } from './InfiniteSelect';
+import { withBasePath } from '../../lib/basePath';
 
 
 
@@ -268,7 +269,7 @@ export default function SecurityModal({ isOpen, onClose, docId, library, itemNam
         {/* Header */}
         <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-800 rounded-t-2xl">
           <div className="flex items-center gap-2">
-            <Image src="/icons/lock.svg" alt="" width={20} height={20} className="dark:invert" />
+            <Image src={withBasePath('/icons/lock.svg')} alt="" width={20} height={20} className="dark:invert" />
             <h2 className="text-lg font-semibold dark:text-white">
               {t('securityPermissions')} - {itemName}
             </h2>
@@ -280,14 +281,14 @@ export default function SecurityModal({ isOpen, onClose, docId, library, itemNam
               title={isExpanded ? 'Shrink view' : 'Expand view'}
             >
               {isExpanded ? (
-                <Image src="/icons/chevron-left.svg" alt="" width={14} height={14} className="dark:invert" />
+                <Image src={withBasePath('/icons/chevron-left.svg')} alt="" width={14} height={14} className="dark:invert" />
               ) : (
-                <Image src="/icons/external-link.svg" alt="" width={14} height={14} className="dark:invert" />
+                <Image src={withBasePath('/icons/external-link.svg')} alt="" width={14} height={14} className="dark:invert" />
               )}
               {isExpanded ? (t('shrink') || 'Shrink') : (t('expand') || 'Expand')}
             </button>
             <button onClick={onClose} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700">
-              <Image src="/icons/close.svg" alt="" width={20} height={20} className="dark:invert" />
+              <Image src={withBasePath('/icons/close.svg')} alt="" width={20} height={20} className="dark:invert" />
             </button>
           </div>
         </div>
@@ -364,7 +365,7 @@ export default function SecurityModal({ isOpen, onClose, docId, library, itemNam
                   {isAddingAllMembers ? (
                     <Spinner size="xs" />
                   ) : (
-                    <Image src="/icons/users-plus.svg" alt="" width={14} height={14} />
+                    <Image src={withBasePath('/icons/users-plus.svg')} alt="" width={14} height={14} />
                   )}
                   {t('addAllMembers') || 'Add All Members from Group'}
                 </button>
@@ -427,14 +428,14 @@ export default function SecurityModal({ isOpen, onClose, docId, library, itemNam
                             title={t('authorCannotBeRemoved') || 'Author – cannot be removed'}
                             className="inline-flex items-center justify-center p-1 text-gray-400 dark:text-gray-500 cursor-not-allowed"
                           >
-                            <Image src="/icons/lock.svg" alt="" width={16} height={16} className="dark:invert" />
+                            <Image src={withBasePath('/icons/lock.svg')} alt="" width={16} height={16} className="dark:invert" />
                           </span>
                         ) : (
                           <button
                             onClick={() => handleRemoveTrustee(trustee.username)}
                             className="text-red-500 hover:text-red-700 p-1 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20"
                           >
-                            <Image src="/icons/trash.svg" alt="" width={16} height={16} className="dark:invert" />
+                            <Image src={withBasePath('/icons/trash.svg')} alt="" width={16} height={16} className="dark:invert" />
                           </button>
                         )}
                       </td>

@@ -27,6 +27,7 @@ import { Pagination } from './Pagination';
 import { Sidebar } from './Sidebar';
 import { SidebarSkeleton } from './SidebarSkeleton';
 import { Spinner, PageSpinner } from './Spinner';
+import { stripBasePath, withBasePath } from '../../lib/basePath';
 
 // Lazy-loaded modals — only loaded on user interaction
 const UploadModal = React.lazy(() => import('./UploadModal').then(m => ({ default: m.UploadModal })));
@@ -102,7 +103,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     const wasFetchingRef = useRef(false);
 
     // --- Custom Hooks ---
-    const API_PROXY_URL = '/api';
+    const API_PROXY_URL = withBasePath('/api');
 
     const documentModals = useDocumentModals();
 
@@ -206,7 +207,8 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     // Auth redirect
     useEffect(() => {
         if (!isAuthenticated && !isLoadingUser) {
-            if (typeof window !== 'undefined' && window.location.pathname.startsWith('/login')) {
+            const currentPath = typeof window !== 'undefined' ? stripBasePath(window.location.pathname) : '/';
+            if (currentPath.startsWith('/login')) {
                 return;
             }
 
@@ -217,7 +219,6 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
             if (currentTheme) params.set('theme', currentTheme);
 
             if (typeof window !== 'undefined') {
-                const currentPath = window.location.pathname;
                 if (currentPath !== '/' && !currentPath.startsWith('/login')) {
                     params.set('redirect', currentPath + window.location.search);
                 }
@@ -410,7 +411,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         const backButton = activeSection === 'folders' && activeFolder && (
             <div className="mb-4 flex items-center gap-2">
                 <button onClick={() => setActiveFolder(null)} className="text-blue-600 hover:underline flex items-center gap-1">
-                    <Image src="/icons/chevron-left.svg" alt="" width={16} height={16} className="dark:invert" />
+                    <Image src={withBasePath('/icons/chevron-left.svg')} alt="" width={16} height={16} className="dark:invert" />
                     {t('backToFolders')}
                 </button>
                 <span className="text-gray-400">/</span>

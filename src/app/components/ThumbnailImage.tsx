@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { withBasePath } from '../../lib/basePath';
 
 interface ThumbnailImageProps {
     /** Base thumbnail URL (without any cache-busting query param). */
@@ -38,7 +39,7 @@ export const ThumbnailImage: React.FC<ThumbnailImageProps> = ({
     src,
     alt,
     className = '',
-    fallbackSrc = '/file-image.svg',
+    fallbackSrc = withBasePath('/file-image.svg'),
     fallbackClassName = 'w-full h-full object-contain',
     refreshKey = 0,
     maxRetries = 3,
@@ -90,7 +91,7 @@ export const ThumbnailImage: React.FC<ThumbnailImageProps> = ({
     // bare URL would also work, but the cache-buster guarantees the browser
     // actually re-issues the request rather than serving a cached 404.)
     const retrySuffix = attempt > 0 ? `${cacheSuffix ? '&' : '?'}retry=${attempt}` : '';
-    const finalSrc = usingFallback ? fallbackSrc : `${fullSrc}${retrySuffix}`;
+    const finalSrc = usingFallback ? withBasePath(fallbackSrc) : `${fullSrc}${retrySuffix}`;
 
     return (
         <img

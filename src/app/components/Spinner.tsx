@@ -1,6 +1,7 @@
 "use client";
 
 import Image from 'next/image';
+import { withBasePath } from '../../lib/basePath';
 
 interface SpinnerProps {
     /** Size variant: 'xs' (16px), 'sm' (24px), 'md' (40px), 'lg' (56px) */
@@ -40,7 +41,7 @@ export function Spinner({ size = 'md', label, center = false }: SpinnerProps) {
                 {/* Centered logo */}
                 <div className="absolute inset-0 flex items-center justify-center">
                     <Image
-                        src="/logo.png"
+                        src={withBasePath('/logo.png')}
                         alt=""
                         width={logo}
                         height={logo}

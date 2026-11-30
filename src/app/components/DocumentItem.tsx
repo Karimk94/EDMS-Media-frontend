@@ -4,6 +4,7 @@ import { useToast } from '../context/ToastContext';
 import { DocumentItemProps } from '../../interfaces/PropsInterfaces';
 import Image from 'next/image';
 import { Spinner } from './Spinner';
+import { withBasePath } from '../../lib/basePath';
 
 export const DocumentItem: React.FC<DocumentItemProps> = ({
   doc,
@@ -127,41 +128,41 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({
   const getFileTypeIcon = () => {
     switch (doc.media_type) {
       case 'pdf':
-        return '/file-pdf.svg';
+        return withBasePath('/file-pdf.svg');
       case 'excel':
-        return '/file-excel.svg';
+        return withBasePath('/file-excel.svg');
       case 'powerpoint':
-        return '/file-powerpoint.svg';
+        return withBasePath('/file-powerpoint.svg');
       case 'word':
-        return '/file-word.svg';
+        return withBasePath('/file-word.svg');
       case 'zip':
-        return '/file-zip.svg';
+        return withBasePath('/file-zip.svg');
       case 'text':
-        return '/file-document.svg';
+        return withBasePath('/file-document.svg');
       case 'audio':
-        return '/file-audio.svg';
+        return withBasePath('/file-audio.svg');
       case 'cad':
-        return '/file-cad.svg';
+        return withBasePath('/file-cad.svg');
       case 'code':
-        return '/file-code.svg';
+        return withBasePath('/file-code.svg');
       case 'email':
-        return '/file-email.svg';
+        return withBasePath('/file-email.svg');
       case 'font':
-        return '/file-font.svg';
+        return withBasePath('/file-font.svg');
       case 'database':
-        return '/file-database.svg';
+        return withBasePath('/file-database.svg');
       case 'vector':
-        return '/file-vector.svg';
+        return withBasePath('/file-vector.svg');
       case 'archive':
-        return '/file-archive.svg';
+        return withBasePath('/file-archive.svg');
       case 'executable':
-        return '/file-executable.svg';
+        return withBasePath('/file-executable.svg');
       case 'disc':
-        return '/file-disc.svg';
+        return withBasePath('/file-disc.svg');
       case 'visio':
-        return '/file-visio.svg';
+        return withBasePath('/file-visio.svg');
       case 'onenote':
-        return '/file-onenote.svg';
+        return withBasePath('/file-onenote.svg');
       default:
         return null;
     }
@@ -171,7 +172,7 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({
   // Construct thumbnail URL with fallback to on-demand cache path
   // The backend generates thumbnails on-demand when accessing /cache/{doc_id}.jpg
   const thumbnailUrl = doc.thumbnail_url && doc.thumbnail_url.trim() 
-    ? (doc.thumbnail_url.startsWith('http') ? doc.thumbnail_url : `${apiURL}/${doc.thumbnail_url}`)
+    ? (doc.thumbnail_url.startsWith('http') ? doc.thumbnail_url : `${apiURL}/${doc.thumbnail_url.replace(/^\/+/, '')}`)
     : `${apiURL}/cache/${doc.doc_id}.jpg`;
   // Append cache-busting query param so the browser re-requests the thumbnail
   // after processing completes (thumbnailRefreshKey).
@@ -204,7 +205,7 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
             <Image
-              src={typeIcon || '/file.svg'}
+              src={typeIcon || withBasePath('/file.svg')}
               alt="File Type"
               width={64}
               height={64}
@@ -215,7 +216,7 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({
 
         {doc.media_type === 'video' && !imageError && (
           <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-20 group-hover:bg-opacity-40 transition rounded-lg">
-            <Image src="/play-icon.svg" alt="Play Video" width={48} height={48} className="opacity-80 group-hover:opacity-100 transition-transform group-hover:scale-110" />
+            <Image src={withBasePath('/play-icon.svg')} alt="Play Video" width={48} height={48} className="opacity-80 group-hover:opacity-100 transition-transform group-hover:scale-110" />
           </div>
         )}
 
@@ -230,7 +231,7 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({
             onClick={handleFavoriteClick}
             className="absolute top-2 left-2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black bg-opacity-30 text-white hover:text-yellow-400"
           >
-            <Image src={isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg"} alt="" width={24} height={24} />
+            <Image src={withBasePath(isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg")} alt="" width={24} height={24} />
           </button>
         )}
       </div>
@@ -241,7 +242,7 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({
         {/* Display event/folder name if document was found via event search */}
         {doc.event_name && (
           <div className="flex items-center gap-1 mt-0.5">
-            <Image src="/folder.svg" alt="" width={12} height={12} className="opacity-60 dark:opacity-80" />
+            <Image src={withBasePath('/folder.svg')} alt="" width={12} height={12} className="opacity-60 dark:opacity-80" />
             <p className="text-xs text-indigo-600 dark:text-indigo-400 truncate font-medium" title={doc.event_name}>
               {doc.event_name}
             </p>

@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import React from 'react';
+import { withBasePath } from '../../lib/basePath';
 
 interface ModalNavigationBarProps {
   currentDocIndex?: number;
@@ -89,7 +90,7 @@ export const ModalNavigationBar: React.FC<ModalNavigationBarProps> = ({
           title={typeof t === 'function' ? t('previousDocument') : 'Previous document'}
         >
           <Image
-            src={lang === 'ar' ? '/icons/chevron-right.svg' : '/icons/chevron-left.svg'}
+            src={withBasePath(lang === 'ar' ? '/icons/chevron-right.svg' : '/icons/chevron-left.svg')}
             alt="Previous"
             width={20}
             height={20}
@@ -104,7 +105,7 @@ export const ModalNavigationBar: React.FC<ModalNavigationBarProps> = ({
           title={typeof t === 'function' ? t('nextDocument') : 'Next document'}
         >
           <Image
-            src={lang === 'ar' ? '/icons/chevron-left.svg' : '/icons/chevron-right.svg'}
+            src={withBasePath(lang === 'ar' ? '/icons/chevron-left.svg' : '/icons/chevron-right.svg')}
             alt="Next"
             width={20}
             height={20}

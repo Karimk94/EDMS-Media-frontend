@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CollapsibleSectionProps } from '../../interfaces/PropsInterfaces';
 import Image from 'next/image';
+import { withBasePath } from '../../lib/basePath';
 
 export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children, theme }) => {
   const [isOpen, setIsOpen] = useState(true);
@@ -18,7 +19,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, c
         className={`w-full flex justify-between items-center p-4 text-left font-semibold ${buttonTextColor} ${buttonHoverBg} rounded-t-lg focus:outline-none transition-colors`}
       >
         <span>{title}</span>
-        <Image src="/icons/chevron-down.svg" alt="" width={20} height={20} className={`dark:invert transform transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <Image src={withBasePath('/icons/chevron-down.svg')} alt="" width={20} height={20} className={`dark:invert transform transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
       <div
         className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${

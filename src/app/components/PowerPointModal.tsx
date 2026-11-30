@@ -14,6 +14,7 @@ import { Spinner } from './Spinner';
 import { TagEditor } from './TagEditor';
 
 import { PowerPointModalProps, SlideData } from '../../interfaces/PropsInterfaces';
+import { withBasePath } from '../../lib/basePath';
 
 const safeParseDate = (dateString: string): Date | null => {
   if (!dateString || dateString === "N/A") return null;
@@ -294,7 +295,7 @@ export const PowerPointModal: React.FC<PowerPointModalProps> = ({
               className="text-gray-600 dark:text-white hover:text-yellow-400 p-1 flex-shrink-0 mt-0.5"
               title={isFavorite ? "Remove from favorites" : "Add to favorites"}
             >
-              <Image src={isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg"} alt="" width={24} height={24} />
+              <Image src={withBasePath(isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg")} alt="" width={24} height={24} />
             </button>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white break-words pt-1 mt-0.5">
               {doc.docname.replace(/\.[^/.]+$/, "")}
@@ -306,7 +307,7 @@ export const PowerPointModal: React.FC<PowerPointModalProps> = ({
           <div className="flex items-center gap-2 flex-shrink-0 ml-4">
             {isEditor && (
             <LoadingButton onClick={handleDownload} isLoading={isDownloading} loadingText={null} spinnerSize="sm" className="p-2 text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition-colors" title="Download">
-              <Image src="/download.svg" alt="Download" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath("/download.svg")} alt="Download" width={24} height={24} className="dark:invert" />
             </LoadingButton>
             )}
 
@@ -315,11 +316,11 @@ export const PowerPointModal: React.FC<PowerPointModalProps> = ({
               className="p-2 text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition-colors"
               title={isDetailsVisible ? "Hide Details" : "Show Details"}
             >
-              <Image src="/icons/info.svg" alt="" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath("/icons/info.svg")} alt="" width={24} height={24} className="dark:invert" />
             </button>
 
             <button onClick={onClose} className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors ml-2 ${closeButtonColor}`}>
-              <Image src="/icons/close.svg" alt="" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath("/icons/close.svg")} alt="" width={24} height={24} className="dark:invert" />
             </button>
           </div>
         </div>
@@ -355,7 +356,7 @@ export const PowerPointModal: React.FC<PowerPointModalProps> = ({
                 <div className="bg-orange-50 dark:bg-orange-900/10 p-4 border-b border-orange-100 dark:border-orange-900/30 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-white dark:bg-[#252525] rounded-lg shadow-sm">
-                      <Image src="/file-document.svg" width={24} height={24} style={{ filter: 'invert(52%) sepia(87%) saturate(2336%) hue-rotate(349deg) brightness(98%) contrast(96%)' }} alt="" />
+                      <Image src={withBasePath('/file-document.svg')} width={24} height={24} style={{ filter: 'invert(52%) sepia(87%) saturate(2336%) hue-rotate(349deg) brightness(98%) contrast(96%)' }} alt="" />
                     </div>
                     <div>
                       <h3 className="font-bold text-gray-800 dark:text-gray-200">Presentation Content</h3>

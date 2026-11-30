@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { LoadingButton } from './LoadingButton';
 import { useTranslations, TranslationKey } from '../hooks/useTranslations';
+import { withBasePath } from '../../lib/basePath';
 
 type UserPermission = {
   tab_key: string;
@@ -183,7 +184,7 @@ export const UserAccessBadge: React.FC<UserAccessBadgeProps> = ({
                 className="w-full flex items-center gap-2 px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {!isLoggingOut && (
-                  <Image src="/logout.svg" alt="Logout" width={18} height={18} className="dark:brightness-0 dark:invert" />
+                  <Image src={withBasePath('/logout.svg')} alt="Logout" width={18} height={18} className="dark:brightness-0 dark:invert" />
                 )}
                 {resolvedLogoutText}
               </LoadingButton>

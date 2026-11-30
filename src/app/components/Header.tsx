@@ -8,6 +8,7 @@ import { useUserPreferences } from '../../hooks/useUserPreferences';
 import Image from 'next/image';
 import { Spinner } from './Spinner';
 import { UserAccessBadge } from './UserAccessBadge';
+import { withBasePath } from '../../lib/basePath';
 
 export const Header: React.FC<HeaderProps> = ({
   onSearch,
@@ -53,9 +54,9 @@ export const Header: React.FC<HeaderProps> = ({
             className="p-2 rounded-full text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
             aria-label={isSidebarOpen ? 'Close menu' : 'Open menu'}
           >
-            <Image src="/icons/menu.svg" alt="" width={24} height={24} className="dark:invert" />
+            <Image src={withBasePath('/icons/menu.svg')} alt="" width={24} height={24} className="dark:invert" />
           </button>
-          <a href="/">
+          <a href={withBasePath('/')}>
             <h1
               className={`text-xl font-bold text-gray-900 dark:text-white ${logoMargin} cursor-pointer`}
             >
@@ -75,9 +76,9 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
           >
             {theme === 'light' ? (
-              <Image src="/moon.svg" alt="Dark Mode" width={20} height={20} />
+              <Image src={withBasePath('/moon.svg')} alt="Dark Mode" width={20} height={20} />
             ) : (
-              <Image src="/sun.svg" alt="Light Mode" width={20} height={20} className="invert" />
+              <Image src={withBasePath('/sun.svg')} alt="Light Mode" width={20} height={20} className="invert" />
             )}
           </button>
         </div>

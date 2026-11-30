@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { stripBasePath } from '../../../lib/basePath';
 
 const FLASK_API_URL = process.env.NEXT_PUBLIC_FLASK_API_URL;
 const FACE_RECOG_URL = process.env.FACE_RECOG_URL;
@@ -93,7 +94,7 @@ function isNetworkError(error: unknown): boolean {
 }
 
 async function proxyHandler(req: NextRequest): Promise<NextResponse> {
-  const path = req.nextUrl.pathname.replace('/api', '');
+  const path = stripBasePath(req.nextUrl.pathname).replace(/^\/api/, '');
   const startTime = Date.now();
 
   const faceRecogRoutes = ['/analyze_image', '/add_face', '/recognize_faces', '/analyze_image_stream'];

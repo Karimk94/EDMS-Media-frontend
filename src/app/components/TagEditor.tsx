@@ -29,6 +29,7 @@ const getSelectStyles = (theme: 'light' | 'dark') => ({
 
 import { TagObject } from '../../interfaces/TagObject';
 import { TagEditorProps } from '../../interfaces/PropsInterfaces';
+import { withBasePath } from '../../lib/basePath';
 
 export const TagEditor: React.FC<TagEditorProps> = ({ docId, apiURL, lang, theme, t }) => {
   // Use the new hook
@@ -156,9 +157,9 @@ export const TagEditor: React.FC<TagEditorProps> = ({ docId, apiURL, lang, theme
                     title={tag.shortlisted ? "Remove from shortlist" : "Add to shortlist"}
                   >
                     {tag.shortlisted === 1 ? (
-                      <Image src="/icons/star-filled.svg" alt="" width={14} height={14} />
+                      <Image src={withBasePath('/icons/star-filled.svg')} alt="" width={14} height={14} />
                     ) : (
-                      <Image src="/icons/star-outline.svg" alt="" width={14} height={14} />
+                      <Image src={withBasePath('/icons/star-outline.svg')} alt="" width={14} height={14} />
                     )}
                   </button>
                 )}
@@ -166,7 +167,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({ docId, apiURL, lang, theme
                 <span>{tag.text}</span>
 
                 <button onClick={() => handleRemoveTagClick(tag.text)} className="ml-2 -mr-1 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus:outline-none" aria-label={`Remove ${tag.text}`} >
-                  <Image src="/icons/close.svg" alt="" width={12} height={12} className="dark:invert" />
+                  <Image src={withBasePath('/icons/close.svg')} alt="" width={12} height={12} className="dark:invert" />
                 </button>
               </div>
             )) : <span className="text-sm text-gray-500 italic px-1">{t('noTagsAssigned')}.</span>}
@@ -189,7 +190,7 @@ export const TagEditor: React.FC<TagEditorProps> = ({ docId, apiURL, lang, theme
                 aria-autocomplete="list" aria-controls="tag-suggestions" aria-expanded={isSuggestionVisible}
               />
               <button onClick={handleToggleSuggestions} className="px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white border border-l-0 border-gray-300 dark:border-gray-600 rounded-r-md hover:bg-gray-200 dark:hover:bg-gray-600 transition" aria-label="Browse tags" >
-                <Image src="/icons/more-vertical.svg" alt="" width={20} height={20} className="dark:invert" />
+                <Image src={withBasePath('/icons/more-vertical.svg')} alt="" width={20} height={20} className="dark:invert" />
               </button>
             </div>
 

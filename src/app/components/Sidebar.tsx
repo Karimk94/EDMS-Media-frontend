@@ -4,6 +4,7 @@ import Image from 'next/image';
 import React from 'react';
 import { SidebarProps } from '../../interfaces/PropsInterfaces';
 import { AdminSidebarItem } from './AdminSidebarItem';
+import { withBasePath } from '../../lib/basePath';
 
 const NavLink: React.FC<{
   icon: string;
@@ -71,9 +72,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // Define all nav items
   const navItems: { section: 'recent' | 'favorites' | 'folders'; icon: string; labelKey: string }[] = [
-    { section: 'recent', icon: '/clock.svg', labelKey: 'recentlyAdded' },
-    { section: 'favorites', icon: '/star.svg', labelKey: 'favorites' },
-    { section: 'folders', icon: '/folder.svg', labelKey: 'folders' },
+    { section: 'recent', icon: withBasePath('/clock.svg'), labelKey: 'recentlyAdded' },
+    { section: 'favorites', icon: withBasePath('/star.svg'), labelKey: 'favorites' },
+    { section: 'folders', icon: withBasePath('/folder.svg'), labelKey: 'folders' },
   ];
 
   // Filter out hidden sections

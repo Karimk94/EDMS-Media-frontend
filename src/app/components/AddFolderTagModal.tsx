@@ -5,6 +5,7 @@ import { useTags } from '../../hooks/useTags';
 import { useToast } from '../context/ToastContext';
 import { LoadingButton } from './LoadingButton';
 import { AddFolderTagModalProps } from '../../interfaces/PropsInterfaces';
+import { withBasePath } from '../../lib/basePath';
 
 export const AddFolderTagModal: React.FC<AddFolderTagModalProps> = ({
     folder,
@@ -150,7 +151,7 @@ export const AddFolderTagModal: React.FC<AddFolderTagModalProps> = ({
                         className="text-gray-400 hover:text-gray-600 dark:hover:text-white p-1 rounded-lg transition"
                         aria-label={t('close') || 'Close'}
                     >
-                        <Image src="/icons/close.svg" alt="" width={18} height={18} className="dark:invert opacity-70 hover:opacity-100" />
+                        <Image src={withBasePath('/icons/close.svg')} alt="" width={18} height={18} className="dark:invert opacity-70 hover:opacity-100" />
                     </button>
                 </div>
 
@@ -208,7 +209,7 @@ export const AddFolderTagModal: React.FC<AddFolderTagModalProps> = ({
                                     }}
                                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
                                 >
-                                    <Image src="/icons/close.svg" alt="" width={14} height={14} className="dark:invert opacity-60" />
+                                    <Image src={withBasePath('/icons/close.svg')} alt="" width={14} height={14} className="dark:invert opacity-60" />
                                 </button>
                             )}
                         </div>

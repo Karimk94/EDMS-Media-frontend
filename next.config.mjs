@@ -1,6 +1,11 @@
+const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? '/media').replace(/\/+$/, '');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // any specific Next.js configurations can go here
+  basePath,
+  env: {
+    NEXT_PUBLIC_BASE_PATH: basePath,
+  },
 };
 
 export default nextConfig;

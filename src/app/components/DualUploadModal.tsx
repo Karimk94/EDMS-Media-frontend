@@ -6,6 +6,7 @@ import ExifReader from 'exifreader';
 import Image from 'next/image';
 import { apiClient } from '../../lib/apiClient';
 import { DualUploadModalProps } from '../../interfaces/PropsInterfaces';
+import { withBasePath } from '../../lib/basePath';
 
 export interface PairedUploadItem {
   id: string;
@@ -903,7 +904,7 @@ export const DualUploadModal: React.FC<DualUploadModalProps> = ({
           className="text-gray-400 hover:text-white disabled:opacity-40 p-2 rounded-lg hover:bg-white/10 transition"
           aria-label="Close"
         >
-          <Image src="/icons/close.svg" alt="" width={22} height={22} className="invert" />
+          <Image src={withBasePath('/icons/close.svg')} alt="" width={22} height={22} className="invert" />
         </button>
       </div>
 
@@ -938,7 +939,7 @@ export const DualUploadModal: React.FC<DualUploadModalProps> = ({
                 onClick={() => eventFolderInputRef.current?.click()}
                 className="px-4 py-2 bg-gradient-to-r from-blue-600 to-amber-600 hover:from-blue-500 hover:to-amber-500 text-white font-bold text-xs rounded-lg shadow-md transition flex items-center gap-2"
               >
-                <Image src="/folder.svg" alt="" width={15} height={15} className="brightness-0 invert" />
+                <Image src={withBasePath('/folder.svg')} alt="" width={15} height={15} className="brightness-0 invert" />
                 {t('selectEventFolderBtn') || 'Select Parent / Event Folder'}
               </button>
             </div>
@@ -1012,7 +1013,7 @@ export const DualUploadModal: React.FC<DualUploadModalProps> = ({
                   onClick={() => leftFolderInputRef.current?.click()}
                   className="px-3.5 py-1.5 text-xs bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg shadow transition flex items-center gap-1.5"
                 >
-                  <Image src="/folder.svg" alt="" width={15} height={15} className="brightness-0 invert" />
+                  <Image src={withBasePath('/folder.svg')} alt="" width={15} height={15} className="brightness-0 invert" />
                   {t('selectFolder') || 'Select Edited Folder'}
                 </button>
                 <button
@@ -1020,7 +1021,7 @@ export const DualUploadModal: React.FC<DualUploadModalProps> = ({
                   onClick={() => leftFilesInputRef.current?.click()}
                   className="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-blue-200 border border-blue-700/50 rounded-lg transition flex items-center gap-1.5"
                 >
-                  <Image src="/upload.svg" alt="" width={14} height={14} className="invert" />
+                  <Image src={withBasePath('/upload.svg')} alt="" width={14} height={14} className="invert" />
                   {t('selectFiles') || 'Select Files'}
                 </button>
                 {rawEditedFiles.length > 0 && (
@@ -1103,7 +1104,7 @@ export const DualUploadModal: React.FC<DualUploadModalProps> = ({
                     onClick={() => rightFolderInputRef.current?.click()}
                     className="px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs rounded-lg shadow transition flex items-center gap-1.5"
                   >
-                    <Image src="/folder.svg" alt="" width={15} height={15} className="brightness-0" />
+                    <Image src={withBasePath('/folder.svg')} alt="" width={15} height={15} className="brightness-0" />
                     {t('selectParentFolderBtn') || 'Select Parent Folder (..\\) Now'}
                   </button>
                 </div>
@@ -1133,7 +1134,7 @@ export const DualUploadModal: React.FC<DualUploadModalProps> = ({
                   onClick={() => rightFolderInputRef.current?.click()}
                   className="px-3.5 py-1.5 text-xs bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-lg shadow transition flex items-center gap-1.5"
                 >
-                  <Image src="/folder.svg" alt="" width={15} height={15} className="brightness-0 invert" />
+                  <Image src={withBasePath('/folder.svg')} alt="" width={15} height={15} className="brightness-0 invert" />
                   {parentDirectoryName ? (t('changeDirectory') || 'Change Directory') : (t('selectFolder') || 'Select Parent Folder (..\\)')}
                 </button>
                 <button
@@ -1141,7 +1142,7 @@ export const DualUploadModal: React.FC<DualUploadModalProps> = ({
                   onClick={() => rightFilesInputRef.current?.click()}
                   className="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-700/50 rounded-lg transition flex items-center gap-1.5"
                 >
-                  <Image src="/upload.svg" alt="" width={14} height={14} className="invert" />
+                  <Image src={withBasePath('/upload.svg')} alt="" width={14} height={14} className="invert" />
                   {t('selectFiles') || 'Select Files'}
                 </button>
                 {rawOriginalFiles.length > 0 && (
@@ -1187,7 +1188,7 @@ export const DualUploadModal: React.FC<DualUploadModalProps> = ({
             <div className="flex-1 overflow-y-auto space-y-2 pr-1">
               {pairedView.pairs.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-gray-500 py-12">
-                  <Image src="/upload.svg" alt="" width={36} height={36} className="opacity-30 invert mb-2" />
+                  <Image src={withBasePath('/upload.svg')} alt="" width={36} height={36} className="opacity-30 invert mb-2" />
                   <p className="text-sm font-medium">
                     {t('dropOrSelectFilesAbove') ||
                       'Select edited folder on the left; the parent directory (..\\) opens automatically on the right'}
@@ -1300,7 +1301,7 @@ export const DualUploadModal: React.FC<DualUploadModalProps> = ({
                 disabled={pairedView.pairs.length === 0}
                 className="px-6 py-2 text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-lg shadow-md transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
               >
-                <Image src="/upload.svg" alt="" width={16} height={16} className="invert" />
+                <Image src={withBasePath('/upload.svg')} alt="" width={16} height={16} className="invert" />
                 {t('startPairedUpload') || 'Start Paired Upload'}
               </button>
             </div>

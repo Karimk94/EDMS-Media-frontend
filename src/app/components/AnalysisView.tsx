@@ -4,6 +4,7 @@ import { useToast } from '../context/ToastContext';
 import { LoadingButton } from './LoadingButton';
 import { PersonSelector } from './PersonSelector';
 import Image from 'next/image';
+import { withBasePath } from '../../lib/basePath';
 
 import { AnalysisViewProps } from '../../interfaces/PropsInterfaces';
 
@@ -178,7 +179,7 @@ export const AnalysisView: React.FC<AnalysisViewProps> = ({ result, docId, apiUR
                   className="ml-2 -mr-1 p-0.5 rounded-full hover:bg-green-700 focus:outline-none"
                   aria-label={`Remove ${name}`}
                 >
-                  <Image src="/icons/close.svg" alt="" width={12} height={12} className="invert" />
+                  <Image src={withBasePath('/icons/close.svg')} alt="" width={12} height={12} className="invert" />
                 </button>
               </span>
             ))}

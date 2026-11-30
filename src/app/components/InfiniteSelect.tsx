@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { Spinner } from './Spinner';
+import { withBasePath } from '../../lib/basePath';
 
 interface InfiniteSelectProps {
   options: { label: string; value: string; sublabel?: string }[];
@@ -137,7 +138,7 @@ export const InfiniteSelect: React.FC<InfiniteSelectProps> = ({
           ) : placeholder}
         </span>
         <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-          <Image src="/icons/chevron-down.svg" alt="" width={20} height={20} className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} dark:invert`} />
+          <Image src={withBasePath('/icons/chevron-down.svg')} alt="" width={20} height={20} className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} dark:invert`} />
         </span>
       </button>
 
@@ -198,7 +199,7 @@ export const InfiniteSelect: React.FC<InfiniteSelectProps> = ({
                     </span>
                     {option.value === value ? (
                       <span className="absolute inset-y-0 right-0 flex items-center pr-4 text-blue-600 dark:text-blue-400">
-                        <Image src="/icons/check.svg" alt="" width={20} height={20} className="dark:invert" />
+                        <Image src={withBasePath('/icons/check.svg')} alt="" width={20} height={20} className="dark:invert" />
                       </span>
                     ) : null}
                   </div>

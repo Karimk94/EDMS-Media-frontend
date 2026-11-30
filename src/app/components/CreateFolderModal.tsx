@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext';
 import { LoadingButton } from './LoadingButton';
 
 import { CreateFolderModalProps } from '../../interfaces/PropsInterfaces';
+import { withBasePath } from '../../lib/basePath';
 
 export const CreateFolderModal: React.FC<CreateFolderModalProps> = ({ onClose, apiURL, onFolderCreated, t, initialParentId = '' }) => {
   const [folderName, setFolderName] = useState('');
@@ -54,7 +55,7 @@ export const CreateFolderModal: React.FC<CreateFolderModalProps> = ({ onClose, a
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t('createFolder')}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-white p-1">
-            <Image src="/icons/close.svg" alt="" width={20} height={20} className="dark:invert" />
+            <Image src={withBasePath('/icons/close.svg')} alt="" width={20} height={20} className="dark:invert" />
           </button>
         </div>
 

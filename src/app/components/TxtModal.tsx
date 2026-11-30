@@ -13,6 +13,7 @@ import { TagEditor } from './TagEditor';
 
 import Image from 'next/image';
 import { TxtModalProps } from '../../interfaces/PropsInterfaces';
+import { withBasePath } from '../../lib/basePath';
 
 const safeParseDate = (dateString: string): Date | null => {
   if (!dateString || dateString === "N/A") return null;
@@ -221,7 +222,7 @@ export const TxtModal: React.FC<TxtModalProps> = ({
               className="text-gray-600 dark:text-white hover:text-yellow-400 p-1 flex-shrink-0 mt-0.5"
               title={isFavorite ? "Remove from favorites" : "Add to favorites"}
             >
-              <Image src={isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg"} alt="" width={24} height={24} />
+              <Image src={withBasePath(isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg")} alt="" width={24} height={24} />
             </button>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white break-words pt-1 mt-0.5">
               {doc.docname.replace(/\.[^/.]+$/, "")}
@@ -233,12 +234,12 @@ export const TxtModal: React.FC<TxtModalProps> = ({
           <div className="flex items-center gap-2 flex-shrink-0 ml-4">
             {isEditor && (
             <LoadingButton onClick={handleDownload} isLoading={isDownloading} loadingText={null} spinnerSize="sm" className="p-2 text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition-colors" title="Download">
-              <Image src="/download.svg" alt="Download" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath("/download.svg")} alt="Download" width={24} height={24} className="dark:invert" />
             </LoadingButton>
             )}
 
             <button onClick={handleFullScreen} className="p-2 text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition-colors" title="Full Screen">
-              <Image src="/expand.svg" alt="Full Screen" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath("/expand.svg")} alt="Full Screen" width={24} height={24} className="dark:invert" />
             </button>
 
             <button
@@ -246,11 +247,11 @@ export const TxtModal: React.FC<TxtModalProps> = ({
               className="p-2 text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition-colors"
               title={isDetailsVisible ? "Hide Details" : "Show Details"}
             >
-              <Image src="/icons/info.svg" alt="" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath("/icons/info.svg")} alt="" width={24} height={24} className="dark:invert" />
             </button>
 
             <button onClick={onClose} className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors ml-2 ${closeButtonColor}`}>
-              <Image src="/icons/close.svg" alt="" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath("/icons/close.svg")} alt="" width={24} height={24} className="dark:invert" />
             </button>
           </div>
         </div>
@@ -289,7 +290,7 @@ export const TxtModal: React.FC<TxtModalProps> = ({
                     onClick={handleFullScreen}
                     className="absolute top-4 right-4 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-70 transition-colors z-[70]"
                   >
-                    <Image src="/icons/close.svg" alt="" width={32} height={32} className="invert" />
+                    <Image src={withBasePath('/icons/close.svg')} alt="" width={32} height={32} className="invert" />
                   </button>
                 )}
               </div>

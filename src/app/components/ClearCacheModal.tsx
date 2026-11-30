@@ -1,6 +1,7 @@
 "use client";
 
 import Image from 'next/image';
+import { withBasePath } from '../../lib/basePath';
 
 interface ClearCacheModalProps {
     isOpen: boolean;
@@ -18,7 +19,7 @@ export function ClearCacheModal({ isOpen, onClose, onConfirm }: ClearCacheModalP
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[70] p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Clear cache confirmation">
             <div className="bg-white dark:bg-[#333] rounded-lg p-6 max-w-sm w-full shadow-xl border border-gray-200 dark:border-gray-600">
                 <div className="flex items-center gap-3 mb-4 text-amber-500">
-                    <Image src="/icons/warning.svg" alt="" width={32} height={32} className="dark:invert" />
+                    <Image src={withBasePath('/icons/warning.svg')} alt="" width={32} height={32} className="dark:invert" />
                     <h3 className="text-lg font-bold dark:text-white">Clear Cache</h3>
                 </div>
 

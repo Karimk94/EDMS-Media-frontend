@@ -24,6 +24,7 @@ import { ReviewStatusBadge } from './ReviewStatusBadge';
 import { useFolderProcessingStatus } from '../../hooks/useFolderProcessingStatus';
 import { useFolderProcessingSummary } from '../../hooks/useFolderProcessingSummary';
 import { PersonOption } from '../../models/PersonOption';
+import { stripBasePath, withBasePath } from '../../lib/basePath';
 
 // Lazy-loaded modals — only loaded when user opens them via context menu
 const CreateFolderModal = React.lazy(() => import('./CreateFolderModal').then(m => ({ default: m.CreateFolderModal })));
@@ -717,7 +718,7 @@ export const Folders: React.FC<FoldersProps> = ({
     // Handle browser back/forward navigation
     useEffect(() => {
         const handlePopState = () => {
-            const path = window.location.pathname;
+            const path = stripBasePath(window.location.pathname);
             const searchParamsObj = new URLSearchParams(window.location.search);
 
             if (path === '/folders') {
@@ -772,12 +773,12 @@ export const Folders: React.FC<FoldersProps> = ({
 
     const getFolderHref = (item: FolderItem) => {
         if (item.is_standard) {
-            return `/folder/${item.id}`;
+            return withBasePath(`/folder/${item.id}`);
         }
         const newBreadcrumbs = [...breadcrumbs, { id: item.id, name: item.name }];
         const json = JSON.stringify(newBreadcrumbs);
         // Include name param as backup
-        return `/folder/${item.id}?breadcrumbs=${encodeURIComponent(json)}&name=${encodeURIComponent(item.name)}`;
+        return withBasePath(`/folder/${item.id}?breadcrumbs=${encodeURIComponent(json)}&name=${encodeURIComponent(item.name)}`);
     };
 
     const renderIcon = (item: FolderItem, isStandard = false, customSize?: number) => {
@@ -865,7 +866,7 @@ export const Folders: React.FC<FoldersProps> = ({
                         src={thumbUrl}
                         alt={altText}
                         className="object-cover w-full h-full"
-                        fallbackSrc="/file-image.svg"
+                        fallbackSrc={withBasePath('/file-image.svg')}
                         fallbackClassName="w-full h-full object-contain"
                         refreshKey={effectiveRefreshKey}
                     />
@@ -873,7 +874,7 @@ export const Folders: React.FC<FoldersProps> = ({
             );
         }
 
-        return <Image src={iconSrc} alt={altText} width={size} height={size} className={invertClass} />;
+        return <Image src={withBasePath(iconSrc)} alt={altText} width={size} height={size} className={invertClass} />;
     };
 
     const getMediaType = useCallback((item: FolderItem) => {
@@ -912,13 +913,13 @@ export const Folders: React.FC<FoldersProps> = ({
     // Helper function to update URL without full page reload (shallow routing)
     const updateUrlShallow = useCallback((folderId: string | number | null, newBreadcrumbs: { id: string | number | null; name: string }[]) => {
         if (folderId === null) {
-            window.history.pushState(null, '', '/folders');
+            window.history.pushState(null, '', withBasePath('/folders'));
         } else if (['images', 'videos', 'files'].includes(String(folderId))) {
-            window.history.pushState(null, '', `/folder/${folderId}`);
+            window.history.pushState(null, '', withBasePath(`/folder/${folderId}`));
         } else {
             const breadcrumbsJson = JSON.stringify(newBreadcrumbs);
             const folderName = newBreadcrumbs.length > 0 ? newBreadcrumbs[newBreadcrumbs.length - 1].name : '';
-            window.history.pushState(null, '', `/folder/${folderId}?breadcrumbs=${encodeURIComponent(breadcrumbsJson)}&name=${encodeURIComponent(folderName)}`);
+            window.history.pushState(null, '', withBasePath(`/folder/${folderId}?breadcrumbs=${encodeURIComponent(breadcrumbsJson)}&name=${encodeURIComponent(folderName)}`));
         }
     }, []);
 
@@ -2352,7 +2353,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                 }`}
                             title={t('refresh')}
                         >
-                            <Image src="/icons/refresh.svg" alt="" width={20} height={20} className={`${isRefreshing || isFetching ? 'animate-spin' : ''} dark:invert`} />
+                            <Image src={withBasePath('/icons/refresh.svg')} alt="" width={20} height={20} className={`${isRefreshing || isFetching ? 'animate-spin' : ''} dark:invert`} />
                         </button>
 
                         <div className="flex items-center mx-2 gap-2">
@@ -2433,7 +2434,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                 onClick={toggleSelectionMode}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition shadow-sm text-sm font-medium ${isSelectionMode ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600'}`}
                             >
-                                <Image src="/icons/select.svg" alt="" width={20} height={20} className="dark:invert" />
+                                <Image src={withBasePath('/icons/select.svg')} alt="" width={20} height={20} className="dark:invert" />
                                 {isSelectionMode ? (t('doneSelecting') || 'Done') : (t('select') || 'Select')}
                             </button>
                         )}
@@ -2442,7 +2443,7 @@ export const Folders: React.FC<FoldersProps> = ({
                             onClick={() => onUploadClick(currentFolderId !== null ? String(currentFolderId) : null, getCurrentFolderName())}
                             className="flex items-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition shadow-sm text-sm font-medium"
                         >
-                            <Image src="/upload.svg" alt="" width={20} height={20} className="invert dark:invert-0" />
+                            <Image src={withBasePath('/upload.svg')} alt="" width={20} height={20} className="invert dark:invert-0" />
                             {t('upload')}
                         </button>
                         )}
@@ -2463,7 +2464,7 @@ export const Folders: React.FC<FoldersProps> = ({
 
                         {isEditor && (
                             <button onClick={() => setShowCreateModal(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-md text-sm font-medium">
-                                <Image src="/icons/plus.svg" alt="" width={20} height={20} className="dark:invert" />
+                                <Image src={withBasePath('/icons/plus.svg')} alt="" width={20} height={20} className="dark:invert" />
                                 {t('createFolder')}
                             </button>
                         )}
@@ -2483,12 +2484,12 @@ export const Folders: React.FC<FoldersProps> = ({
                             >
                                 {isBatchDownloading ? (
                                     <>
-                                        <Image src="/icons/refresh.svg" alt="" width={14} height={14} className="animate-spin dark:invert" />
+                                        <Image src={withBasePath('/icons/refresh.svg')} alt="" width={14} height={14} className="animate-spin dark:invert" />
                                         {t('downloading') || 'Downloading...'}
                                     </>
                                 ) : (
                                     <>
-                                        <Image src="/download.svg" alt="" width={14} height={14} className="invert" />
+                                        <Image src={withBasePath('/download.svg')} alt="" width={14} height={14} className="invert" />
                                         {t('download') || 'Download'}
                                     </>
                                 )}
@@ -2544,7 +2545,7 @@ export const Folders: React.FC<FoldersProps> = ({
                         <div className="absolute inset-0 z-[200] flex flex-col items-center justify-center pointer-events-none rounded-xl border-4 border-dashed border-blue-500 bg-blue-500/10 backdrop-blur-[2px] transition-all">
                             <div className="flex flex-col items-center gap-3 bg-white/90 dark:bg-[#1e1e1e]/90 rounded-2xl px-10 py-8 shadow-2xl border border-blue-200 dark:border-blue-800">
                                 <div className="text-blue-500 animate-bounce">
-                                    <Image src="/upload.svg" alt="" width={48} height={48} className="invert dark:invert-0" />
+                                    <Image src={withBasePath('/upload.svg')} alt="" width={48} height={48} className="invert dark:invert-0" />
                                 </div>
                                 <p className="text-lg font-bold text-blue-700 dark:text-blue-300">Drop to Upload</p>
                                 <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
@@ -2944,7 +2945,7 @@ export const Folders: React.FC<FoldersProps> = ({
                         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
                             <h3 className="font-semibold text-gray-800 dark:text-gray-200">{t('details') || 'Details'}</h3>
                             <button onClick={() => setShowDetailsSidebar(false)} className="p-1 text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition">
-                                <Image src="/icons/close.svg" alt="" width={16} height={16} className="dark:invert opacity-60 hover:opacity-100" />
+                                <Image src={withBasePath('/icons/close.svg')} alt="" width={16} height={16} className="dark:invert opacity-60 hover:opacity-100" />
                             </button>
                         </div>
                         <div className="flex-1 overflow-y-auto p-5">
@@ -3057,7 +3058,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                 onClick={() => handleContextMenuAction('upload')}
                                 className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                             >
-                                <Image src="/upload.svg" width={16} height={16} className="invert dark:invert-0" alt="" />
+                                <Image src={withBasePath('/upload.svg')} width={16} height={16} className="invert dark:invert-0" alt="" />
                                 {t('upload')}
                             </button>
                             {onDualUploadClick && (
@@ -3076,7 +3077,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                 onClick={() => handleContextMenuAction('createFolder')}
                                 className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                             >
-                                <Image src="/icons/plus.svg" width={16} height={16} className="dark:invert" alt="" />
+                                <Image src={withBasePath('/icons/plus.svg')} width={16} height={16} className="dark:invert" alt="" />
                                 {t('createFolder')}
                             </button>
                         </>
@@ -3087,7 +3088,7 @@ export const Folders: React.FC<FoldersProps> = ({
                             onClick={() => handleContextMenuAction('createChild')}
                             className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                         >
-                            <Image src="/icons/plus.svg" width={16} height={16} className="dark:invert" alt="" />
+                            <Image src={withBasePath('/icons/plus.svg')} width={16} height={16} className="dark:invert" alt="" />
                             {t('createSubfolder') || 'Create Subfolder'}
                         </button>
                     )}
@@ -3111,14 +3112,14 @@ export const Folders: React.FC<FoldersProps> = ({
                                 onClick={() => handleContextMenuAction('markFolderVerified')}
                                 className="w-full text-left px-4 py-2 text-sm text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30 flex items-center gap-2"
                             >
-                                <Image src="/icons/status-completed.svg" width={16} height={16} alt="" />
+                                <Image src={withBasePath('/icons/status-completed.svg')} width={16} height={16} alt="" />
                                 {t('markFolderVerified') || 'Mark all Verified'}
                             </button>
                             <button
                                 onClick={() => handleContextMenuAction('markFolderPending')}
                                 className="w-full text-left px-4 py-2 text-sm text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/30 flex items-center gap-2"
                             >
-                                <Image src="/icons/status-pending.svg" width={16} height={16} alt="" />
+                                <Image src={withBasePath('/icons/status-pending.svg')} width={16} height={16} alt="" />
                                 {t('markFolderPending') || 'Mark all Pending'}
                             </button>
                         </>
@@ -3129,7 +3130,7 @@ export const Folders: React.FC<FoldersProps> = ({
                             onClick={() => handleContextMenuAction('downloadZip')}
                             className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                         >
-                            <Image src="/download.svg" width={16} height={16} className="dark:invert" alt="" />
+                            <Image src={withBasePath('/download.svg')} width={16} height={16} className="dark:invert" alt="" />
                             <span className="flex flex-col">
                                 <span>{t('downloadAsZip') || 'Download as ZIP'}</span>
                             </span>
@@ -3143,7 +3144,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                     onClick={() => handleContextMenuAction(selectedFileIds.has(contextMenu.item!.id) ? 'deselect' : 'select')}
                                     className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                                 >
-                                    <Image src="/icons/select.svg" width={16} height={16} className="dark:invert" alt="" />
+                                    <Image src={withBasePath('/icons/select.svg')} width={16} height={16} className="dark:invert" alt="" />
                                     {selectedFileIds.has(contextMenu.item.id)
                                         ? (t('deselect') || 'Deselect')
                                         : (
@@ -3162,7 +3163,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                             onClick={() => handleContextMenuAction('moveSelected')}
                                             className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                                         >
-                                            <Image src="/icons/move-selected.svg" width={16} height={16} className="dark:invert" alt="" />
+                                            <Image src={withBasePath('/icons/move-selected.svg')} width={16} height={16} className="dark:invert" alt="" />
                                             {t('moveSelected') || 'Move selected'}
                                         </button>
                                     )}
@@ -3171,7 +3172,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                             onClick={() => handleContextMenuAction('deleteSelected')}
                                             className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 flex items-center gap-2"
                                         >
-                                            <Image src="/icons/trash.svg" width={16} height={16} className="dark:invert" alt="" />
+                                            <Image src={withBasePath('/icons/trash.svg')} width={16} height={16} className="dark:invert" alt="" />
                                             {t('deleteSelected') || 'Delete selected'}
                                         </button>
                                     )}
@@ -3184,7 +3185,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                     onClick={() => handleContextMenuAction('moveFolder')}
                                     className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                                 >
-                                    <Image src="/icons/move-selected.svg" width={16} height={16} className="dark:invert" alt="" />
+                                    <Image src={withBasePath('/icons/move-selected.svg')} width={16} height={16} className="dark:invert" alt="" />
                                     {t('moveFolder') || 'Move folder'}
                                 </button>
                             )}
@@ -3195,14 +3196,14 @@ export const Folders: React.FC<FoldersProps> = ({
                                         onClick={() => handleContextMenuAction('moveFile')}
                                         className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                                     >
-                                        <Image src="/icons/move-selected.svg" width={16} height={16} className="dark:invert" alt="" />
+                                        <Image src={withBasePath('/icons/move-selected.svg')} width={16} height={16} className="dark:invert" alt="" />
                                         {t('moveFile') || 'Move file'}
                                     </button>
                                     <button
                                         onClick={() => handleContextMenuAction('download')}
                                         className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                                     >
-                                        <Image src="/download.svg" width={16} height={16} className="dark:invert" alt="" />
+                                        <Image src={withBasePath('/download.svg')} width={16} height={16} className="dark:invert" alt="" />
                                         {t('download') || 'Download'}
                                     </button>
                                     {isEditor && !isInsideOriginals && !contextMenu.item.is_original && (
@@ -3211,14 +3212,14 @@ export const Folders: React.FC<FoldersProps> = ({
                                                 onClick={() => handleContextMenuAction('markVerified')}
                                                 className="w-full text-left px-4 py-2 text-sm text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30 flex items-center gap-2"
                                             >
-                                                <Image src="/icons/status-completed.svg" width={16} height={16} alt="" />
+                                                <Image src={withBasePath('/icons/status-completed.svg')} width={16} height={16} alt="" />
                                                 {t('markVerified') || 'Mark as Verified'}
                                             </button>
                                             <button
                                                 onClick={() => handleContextMenuAction('markPending')}
                                                 className="w-full text-left px-4 py-2 text-sm text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/30 flex items-center gap-2"
                                             >
-                                                <Image src="/icons/status-pending.svg" width={16} height={16} alt="" />
+                                                <Image src={withBasePath('/icons/status-pending.svg')} width={16} height={16} alt="" />
                                                 {t('markPending') || 'Mark as Pending'}
                                             </button>
                                             <button
@@ -3238,7 +3239,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                     onClick={() => handleContextMenuAction('share')}
                                     className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                                 >
-                                    <Image src="/icons/share.svg" width={16} height={16} className="dark:invert" alt="" />
+                                    <Image src={withBasePath('/icons/share.svg')} width={16} height={16} className="dark:invert" alt="" />
                                     {t('share') || 'Share'}
                                 </button>
                             )}
@@ -3248,7 +3249,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                     onClick={() => handleContextMenuAction('rename')}
                                     className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                                 >
-                                    <Image src="/icons/rename.svg" width={16} height={16} className="dark:invert" alt="" />
+                                    <Image src={withBasePath('/icons/rename.svg')} width={16} height={16} className="dark:invert" alt="" />
                                     {t('rename') || 'Rename'}
                                 </button>
                             )}
@@ -3258,7 +3259,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                     onClick={() => handleContextMenuAction('security')}
                                     className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                                 >
-                                    <Image src="/icons/lock.svg" width={16} height={16} className="dark:invert" alt="" />
+                                    <Image src={withBasePath('/icons/lock.svg')} width={16} height={16} className="dark:invert" alt="" />
                                     {t('permissions') || 'Permissions'}
                                 </button>
                             )}
@@ -3268,7 +3269,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                     onClick={() => handleContextMenuAction('delete')}
                                     className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 flex items-center gap-2"
                                 >
-                                    <Image src="/icons/trash.svg" width={16} height={16} className="dark:invert" alt="" />
+                                    <Image src={withBasePath('/icons/trash.svg')} width={16} height={16} className="dark:invert" alt="" />
                                     {t('delete') || 'Delete'}
                                 </button>
                             )}
@@ -3278,7 +3279,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                     onClick={() => handleContextMenuAction('history')}
                                     className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
                                 >
-                                    <Image src="/admin-icon.svg" width={16} height={16} className="dark:invert opacity-70" alt="" />
+                                    <Image src={withBasePath('/admin-icon.svg')} width={16} height={16} className="dark:invert opacity-70" alt="" />
                                     {t('history') || 'History'}
                                 </button>
                             )}
@@ -3361,7 +3362,7 @@ export const Folders: React.FC<FoldersProps> = ({
                 >
                     <div className="bg-white dark:bg-[#333] rounded-lg p-6 max-w-md w-full shadow-xl border border-gray-200 dark:border-gray-600">
                         <div className={`flex items-center gap-3 mb-4 ${deleteMode === 'force' ? 'text-amber-500' : 'text-red-500'}`}>
-                            <Image src={deleteMode === 'force' ? '/icons/warning.svg' : '/icons/trash.svg'} alt="" width={32} height={32} className="dark:invert" />
+                            <Image src={withBasePath(deleteMode === 'force' ? '/icons/warning.svg' : '/icons/trash.svg')} alt="" width={32} height={32} className="dark:invert" />
                             <h3 className="text-lg font-bold dark:text-white">
                                 {deleteMode === 'force' ? (t('warning') || 'Warning') : (t('delete') || 'Delete Item')}
                             </h3>
@@ -3494,7 +3495,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                                     className={`px-2 py-2 rounded-md text-gray-600 dark:text-gray-300 ${isSelfOrMoved ? 'opacity-40 cursor-not-allowed' : 'hover:bg-gray-100 dark:hover:bg-gray-700'}`}
                                                     title={t('openFolder') || 'Open folder'}
                                                 >
-                                                    <Image src="/icons/chevron-right.svg" width={16} height={16} className="dark:invert" alt="" />
+                                                    <Image src={withBasePath('/icons/chevron-right.svg')} width={16} height={16} className="dark:invert" alt="" />
                                                 </button>
                                             </div>
                                         );
@@ -3543,7 +3544,7 @@ export const Folders: React.FC<FoldersProps> = ({
                         {/* Header */}
                         <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-100 dark:border-gray-700 bg-blue-50 dark:bg-blue-950/40">
                             <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/60 flex items-center justify-center">
-                                <Image src="/folder.svg" alt="" width={22} height={22} className="dark:invert" />
+                                <Image src={withBasePath("/folder.svg")} alt="" width={22} height={22} className="dark:invert" />
                             </div>
                             <div>
                                 <h3 className="text-base font-bold text-gray-900 dark:text-white leading-tight">{t('moveItemsTitle') || 'Move Items'}</h3>
@@ -3567,7 +3568,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                     <polyline points="12 5 19 12 12 19" />
                                 </svg>
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">
-                                    <Image src="/folder.svg" alt="" width={12} height={12} className="opacity-70" />
+                                    <Image src={withBasePath("/folder.svg")} alt="" width={12} height={12} className="opacity-70" />
                                     {pendingMoveConfirm.destination.name}
                                 </span>
                             </div>
@@ -3650,7 +3651,7 @@ export const Folders: React.FC<FoldersProps> = ({
                         {/* Header */}
                         <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-100 dark:border-gray-700 bg-red-50 dark:bg-red-950/40">
                             <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/60 flex items-center justify-center">
-                                <Image src="/icons/trash.svg" alt="" width={22} height={22} className="dark:invert" />
+                                <Image src={withBasePath("/icons/trash.svg")} alt="" width={22} height={22} className="dark:invert" />
                             </div>
                             <div>
                                 <h3 className="text-base font-bold text-gray-900 dark:text-white leading-tight">{t('deleteItems') || 'Delete Items'}</h3>
@@ -3662,7 +3663,7 @@ export const Folders: React.FC<FoldersProps> = ({
                         <div className="px-6 py-5">
                             <div className="flex items-center gap-2 mb-5">
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300">
-                                    <Image src="/icons/trash.svg" alt="" width={12} height={12} className="opacity-70 dark:invert" />
+                                    <Image src={withBasePath("/icons/trash.svg")} alt="" width={12} height={12} className="opacity-70 dark:invert" />
                                     {selectedFileCount} {selectedFileCount === 1 ? (t('itemWord') || 'item') : (t('itemsWord') || 'items')}
                                 </span>
                             </div>
@@ -3689,7 +3690,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                 loadingText={t('deleting') || 'Deleting…'}
                                 className="px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition-colors flex items-center gap-2"
                             >
-                                <Image src="/icons/trash.svg" alt="" width={14} height={14} className="dark:invert" />
+                                <Image src={withBasePath("/icons/trash.svg")} alt="" width={14} height={14} className="dark:invert" />
                                 {t('yesDelete') || 'Yes, Delete'}
                             </LoadingButton>
                         </div>

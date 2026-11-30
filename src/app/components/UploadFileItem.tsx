@@ -3,6 +3,7 @@ import Image from 'next/image';
 import DatePicker from 'react-datepicker';
 import { UploadFileItemProps } from '../../interfaces';
 import { Spinner } from './Spinner';
+import { withBasePath } from '../../lib/basePath';
 
 const MAX_RETRIES_PER_FILE = 3;
 
@@ -53,9 +54,9 @@ export const UploadFileItem: React.FC<UploadFileItemProps> = ({
       case 'processing':
         return <Spinner size="sm" />;
       case 'success':
-        return <Image src="/icons/check.svg" alt="" width={24} height={24} className="text-green-500 dark:invert" />;
+        return <Image src={withBasePath('/icons/check.svg')} alt="" width={24} height={24} className="text-green-500 dark:invert" />;
       case 'error':
-        return <Image src="/icons/close.svg" alt="" width={24} height={24} className="text-red-500 dark:invert" />;
+        return <Image src={withBasePath('/icons/close.svg')} alt="" width={24} height={24} className="text-red-500 dark:invert" />;
       default:
         return <div className="w-6 h-6 bg-gray-600 rounded-full"></div>;
     }
@@ -166,7 +167,7 @@ export const UploadFileItem: React.FC<UploadFileItemProps> = ({
         {/* Remove button */}
         {isActionable && (
           <button onClick={onRemove} className="text-gray-400 hover:text-white p-1 leading-none">
-            <Image src="/icons/close.svg" alt="" width={16} height={16} className="dark:invert" />
+            <Image src={withBasePath('/icons/close.svg')} alt="" width={16} height={16} className="dark:invert" />
           </button>
         )}
       </div>

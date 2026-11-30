@@ -12,6 +12,7 @@ import { ReadOnlyTagDisplay } from './ReadOnlyTagDisplay';
 import { TagEditor } from './TagEditor';
 import { DocumentEventSection } from './DocumentEventSection';
 import { useDocumentMetadata } from '../../hooks/useDocumentMetadata';
+import { withBasePath } from '../../lib/basePath';
 
 const safeParseDate = (dateString: string): Date | null => {
   if (!dateString || dateString === "N/A") return null;
@@ -268,7 +269,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({
               className={`p-2 rounded-full transition-colors ${isFavorite ? 'bg-black bg-opacity-10' : 'hover:bg-gray-100 dark:hover:bg-gray-700'} flex-shrink-0 mt-0.5`}
               title={isFavorite ? "Remove from favorites" : "Add to favorites"}
             >
-              <Image src={isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg"} alt="" width={24} height={24} />
+              <Image src={withBasePath(isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg")} alt="" width={24} height={24} />
             </button>
             <h2 className={`text-xl font-bold ${textHeader} break-words pt-1 mt-0.5`}>
               {doc.docname.replace(/\.[^/.]+$/, "")}
@@ -281,18 +282,18 @@ export const VideoModal: React.FC<VideoModalProps> = ({
             {/* Download Button */}
             {isEditor && (
             <LoadingButton onClick={handleDownload} isLoading={isDownloading} loadingText={null} spinnerSize="sm" className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors`} title="Download">
-              <Image src="/download.svg" alt="Download" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath('/download.svg')} alt="Download" width={24} height={24} className="dark:invert" />
             </LoadingButton>
             )}
 
             {/* Full Screen Button */}
             <button onClick={handleFullScreen} className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors`} title="Full Screen">
-              <Image src="/expand.svg" alt="Full Screen" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath('/expand.svg')} alt="Full Screen" width={24} height={24} className="dark:invert" />
             </button>
 
             {/* Close Button */}
             <button onClick={onClose} className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors ml-2`}>
-              <Image src="/icons/close.svg" alt="" width={24} height={24} className={`${closeButtonColor.includes('hover:text-white') ? 'invert' : 'dark:invert'}`} />
+              <Image src={withBasePath('/icons/close.svg')} alt="" width={24} height={24} className={`${closeButtonColor.includes('hover:text-white') ? 'invert' : 'dark:invert'}`} />
             </button>
           </div>
         </div>
@@ -324,7 +325,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({
                 onClick={handleFullScreen}
                 className="absolute top-4 right-4 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-70 transition-colors z-[70]"
               >
-                <Image src="/icons/close.svg" alt="" width={32} height={32} className="invert" />
+                <Image src={withBasePath('/icons/close.svg')} alt="" width={32} height={32} className="invert" />
               </button>
             )}
           </div>

@@ -7,14 +7,18 @@ import { useTranslations } from '../hooks/useTranslations';
 import HtmlLangUpdater from '../components/HtmlLangUpdater';
 import { useUser } from '../context/UserContext';
 import { useQueryClient } from '@tanstack/react-query';
+import { stripBasePath, withBasePath } from '../../lib/basePath';
 
 function getSafeRedirect(redirect: string | null): string {
-  if (!redirect) return '/';
-  // Must start with '/' and not '//' (prevents open redirects)
-  if (!redirect.startsWith('/') || redirect.startsWith('//')) return '/';
+  if (!redirect) return withBasePath('/');
+  // Must start with '/' and not '//' or '/\' (prevents open redirects)
+  if (!redirect.startsWith('/') || redirect.startsWith('//') || redirect.startsWith('/\\')) {
+    return withBasePath('/');
+  }
+  const cleanRedirect = stripBasePath(redirect);
   // Must not redirect to login page itself (prevents redirect loop)
-  if (redirect.startsWith('/login')) return '/';
-  return redirect;
+  if (cleanRedirect.startsWith('/login')) return withBasePath('/');
+  return withBasePath(cleanRedirect);
 }
 
 function LoginForm() {
@@ -134,7 +138,7 @@ function LoginForm() {
 
         <div className="w-full max-w-md p-8 space-y-6 bg-white dark:bg-gray-800 rounded-lg shadow-lg">
           <div className="flex justify-center mb-2">
-            <Image src="/logo.png" alt="Company Logo" width={140} height={56} className="h-14 w-auto object-contain" priority />
+            <Image src={withBasePath('/logo.png')} alt="Company Logo" width={140} height={56} className="h-14 w-auto object-contain" priority />
           </div>
           <h1 className="text-2xl font-bold text-center">Smart <span className="text-blue-500">EDMS Media</span> {t('login')}</h1>
 

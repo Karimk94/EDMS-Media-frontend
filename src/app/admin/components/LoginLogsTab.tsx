@@ -6,6 +6,7 @@ import { useAdmin, LoginLogEntry } from "../../../hooks/useAdmin";
 import { useAuth } from "../../../hooks/useAuth";
 import { useTranslations } from "../../hooks/useTranslations";
 import { Spinner } from "../../components/Spinner";
+import { withBasePath } from "../../../lib/basePath";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -100,7 +101,7 @@ export default function LoginLogsTab({ showTitle = true }: LoginLogsTabProps = {
                         className="w-full sm:w-80 px-3 py-2 pl-9 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
                     />
                     <Image
-                        src="/search-icon.svg"
+                        src={withBasePath('/search-icon.svg')}
                         alt=""
                         width={16}
                         height={16}

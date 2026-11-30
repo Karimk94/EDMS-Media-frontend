@@ -5,6 +5,7 @@ import { useSecurityMutation } from '../../hooks/useSecurity';
 import { LoadingButton } from './LoadingButton';
 
 import { ShareModalProps } from '../../interfaces/PropsInterfaces';
+import { withBasePath } from '../../lib/basePath';
 
 type ShareMode = 'open' | 'restricted';
 const ALLOWED_DOMAIN = '@rta.ae';
@@ -155,9 +156,9 @@ const ShareModal: React.FC<ShareModalProps> = ({
         <div className="flex items-center gap-3 mb-4">
           <div className={`p-2 rounded-lg ${iconBgColor}`}>
             {isFolder ? (
-              <Image src="/icons/folder-outline.svg" alt="" width={24} height={24} className={iconColor.includes('yellow') ? '' : 'dark:invert'} />
+              <Image src={withBasePath('/icons/folder-outline.svg')} alt="" width={24} height={24} className={iconColor.includes('yellow') ? '' : 'dark:invert'} />
             ) : (
-              <Image src="/icons/file-outline.svg" alt="" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath('/icons/file-outline.svg')} alt="" width={24} height={24} className="dark:invert" />
             )}
           </div>
           <div>
@@ -226,7 +227,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
                           onClick={() => handleRemoveEmail(email)}
                           className="hover:text-red-500 focus:outline-none"
                         >
-                          <Image src="/icons/close.svg" alt="" width={12} height={12} className="dark:invert" />
+                          <Image src={withBasePath('/icons/close.svg')} alt="" width={12} height={12} className="dark:invert" />
                         </button>
                       </div>
                     ))}
@@ -252,7 +253,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
                     disabled={!targetEmail || !validateEmail(targetEmail)}
                     className="px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50"
                   >
-                    <Image src="/icons/plus.svg" alt="" width={20} height={20} className="dark:invert" />
+                    <Image src={withBasePath('/icons/plus.svg')} alt="" width={20} height={20} className="dark:invert" />
                   </button>
                 </div>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -297,7 +298,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
             {isFolder && (
               <div className="mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
                 <div className="flex items-start gap-2">
-                  <Image src="/icons/info.svg" alt="" width={20} height={20} className="flex-shrink-0 mt-0.5" />
+                  <Image src={withBasePath('/icons/info.svg')} alt="" width={20} height={20} className="flex-shrink-0 mt-0.5" />
                   <p className="text-sm text-yellow-700 dark:text-yellow-300">
                     {t('folderShareNotice')}
                   </p>
@@ -373,12 +374,12 @@ const ShareModal: React.FC<ShareModalProps> = ({
                   }`}>
                   {isFolder ? (
                     <>
-                      <Image src="/icons/folder-outline.svg" alt="" width={16} height={16} />
+                      <Image src={withBasePath('/icons/folder-outline.svg')} alt="" width={16} height={16} />
                       {t('folderShareCreated')}
                     </>
                   ) : (
                     <>
-                      <Image src="/icons/file-outline.svg" alt="" width={16} height={16} className="dark:invert" />
+                      <Image src={withBasePath('/icons/file-outline.svg')} alt="" width={16} height={16} className="dark:invert" />
                       {t('fileShareCreated')}
                     </>
                   )}

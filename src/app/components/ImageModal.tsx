@@ -20,6 +20,7 @@ import { useReviewStatus } from '../../hooks/useReviewStatus';
 import { useRerunAnalysis } from '../../hooks/useSystemOperations';
 import { useToast } from '../context/ToastContext';
 import { useDocumentMetadata } from '../../hooks/useDocumentMetadata';
+import { withBasePath } from '../../lib/basePath';
 
 const safeParseDate = (dateString: string): Date | null => {
   if (!dateString || dateString === "N/A") return null;
@@ -537,7 +538,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({
               className={`p-2 rounded-full transition-colors ${isFavorite ? 'bg-black bg-opacity-10' : 'hover:bg-gray-100 dark:hover:bg-gray-700'} flex-shrink-0 mt-0.5`}
               title={isFavorite ? "Remove from favorites" : "Add to favorites"}
             >
-              <Image src={isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg"} alt="" width={24} height={24} />
+              <Image src={withBasePath(isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg")} alt="" width={24} height={24} />
             </button>
             <h2 className={`text-xl font-bold ${textHeader} break-words pt-1 mt-0.5`}>
               {doc.docname.replace(/\.[^/.]+$/, "")}
@@ -611,10 +612,10 @@ export const ImageModal: React.FC<ImageModalProps> = ({
             {isEditor && !isViewingOriginal && (
               <>
                 <button onClick={handleMarkVerified} className={`p-2 rounded-full hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors flex items-center`} title={t('markVerified') || 'Mark as Completed'}>
-                  <Image src="/icons/status-completed.svg" width={24} height={24} alt="" />
+                  <Image src={withBasePath('/icons/status-completed.svg')} width={24} height={24} alt="" />
                 </button>
                 <button onClick={handleMarkPending} className={`p-2 rounded-full hover:bg-yellow-100 dark:hover:bg-yellow-900/30 transition-colors flex items-center`} title={t('markPending') || 'Mark as Not Analysed'}>
-                  <Image src="/icons/status-pending.svg" width={24} height={24} alt="" />
+                  <Image src={withBasePath('/icons/status-pending.svg')} width={24} height={24} alt="" />
                 </button>
                 <button onClick={handleRerunAnalysis} className={`p-2 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors text-blue-600 flex items-center`} title={t('rerunAnalysis') || 'Rerun Analysis'}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-70"><path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M3 22v-6h6"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path></svg>
@@ -624,17 +625,17 @@ export const ImageModal: React.FC<ImageModalProps> = ({
 
             {/* Download Button */}
             <LoadingButton onClick={handleDownload} isLoading={isDownloading} loadingText={null} spinnerSize="sm" className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors ${!isViewingOriginal && isEditor ? 'ml-2 border-l border-gray-300 dark:border-gray-600 pl-4' : ''}`} title="Download">
-              <Image src="/download.svg" alt="Download" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath('/download.svg')} alt="Download" width={24} height={24} className="dark:invert" />
             </LoadingButton>
 
             {/* Full Screen Button */}
             <button onClick={handleFullScreen} className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors`} title="Full Screen">
-              <Image src="/expand.svg" alt="Full Screen" width={24} height={24} className="dark:invert" />
+              <Image src={withBasePath('/expand.svg')} alt="Full Screen" width={24} height={24} className="dark:invert" />
             </button>
 
             {/* Close Button */}
             <button onClick={onClose} className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors ml-2`}>
-              <Image src="/icons/close.svg" alt="" width={24} height={24} className={`${closeButtonColor.includes('hover:text-white') ? 'invert' : 'dark:invert'}`} />
+              <Image src={withBasePath('/icons/close.svg')} alt="" width={24} height={24} className={`${closeButtonColor.includes('hover:text-white') ? 'invert' : 'dark:invert'}`} />
             </button>
           </div>
         </div>
@@ -734,7 +735,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({
                     onClick={handleFullScreen}
                     className="absolute top-4 right-4 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-70 transition-colors z-[70]"
                   >
-                    <Image src="/icons/close.svg" alt="" width={32} height={32} className="invert" />
+                    <Image src={withBasePath('/icons/close.svg')} alt="" width={32} height={32} className="invert" />
                   </button>
                 )}
               </div>

@@ -1,5 +1,6 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
+import { withBasePath } from '../lib/basePath';
 import { FolderItem } from './useFolderContents';
 import { PersonOption } from '../models/PersonOption';
 
@@ -71,7 +72,7 @@ interface FolderContentSearchResponse {
  */
 export function useFolderContentSearch({
     searchTerm,
-    apiURL = '/api',
+    apiURL = withBasePath('/api'),
     page = 1,
     pageSize = 20,
     mediaType = null,

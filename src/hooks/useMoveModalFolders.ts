@@ -1,5 +1,6 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
+import { withBasePath } from '../lib/basePath';
 import { FolderItem } from './useFolderContents';
 
 interface UseMoveModalFoldersParams {
@@ -18,7 +19,7 @@ interface MoveFoldersResponse {
  */
 export function useMoveModalFolders({
     parentId,
-    apiURL = '/api',
+    apiURL = withBasePath('/api'),
     isEnabled = true
 }: UseMoveModalFoldersParams) {
     return useQuery({

@@ -2,6 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 import { useFolderPreviews } from '../../hooks/useFolderPreviews';
 import { ThumbnailImage } from './ThumbnailImage';
+import { withBasePath } from '../../lib/basePath';
 
 import { FolderItem } from '../../hooks/useFolderContents';
 interface FolderIconProps {
@@ -33,7 +34,7 @@ export const FolderIcon: React.FC<FolderIconProps> = ({ item, apiURL, isStandard
                         src={`${apiURL}/cache/${id}.jpg`}
                         alt={`Preview ${index}`}
                         className="object-cover w-full h-full"
-                        fallbackSrc="/file-image.svg"
+                        fallbackSrc={withBasePath('/file-image.svg')}
                         fallbackClassName="w-full h-full object-contain opacity-50"
                         refreshKey={thumbnailRefreshKey}
                     />
@@ -45,7 +46,7 @@ export const FolderIcon: React.FC<FolderIconProps> = ({ item, apiURL, isStandard
             ))}
             {/* Subtle folder overlay icon */}
             <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity bg-black/30">
-                <Image src="/folder-icon.svg" alt="Folder" width={24} height={24} className="invert opacity-75" />
+                <Image src={withBasePath('/folder-icon.svg')} alt="Folder" width={24} height={24} className="invert opacity-75" />
             </div>
         </div>
     );

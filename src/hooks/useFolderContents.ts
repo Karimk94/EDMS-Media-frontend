@@ -1,5 +1,6 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
+import { withBasePath } from '../lib/basePath';
 
 export interface FolderItem {
     id: string | number;
@@ -39,7 +40,7 @@ interface UseFolderContentsParams {
 export function useFolderContents({
     parentId,
     searchTerm,
-    apiURL = '/api',
+    apiURL = withBasePath('/api'),
     isEnabled = true,
     page = 1,
     pageSize = 60,

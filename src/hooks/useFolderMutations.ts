@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
+import { withBasePath } from '../lib/basePath';
 
 interface CreateFolderParams {
     name: string;
@@ -32,7 +33,7 @@ export function useCreateFolder() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ name, parent_id, description, apiURL = '/api' }: CreateFolderParams) => {
+        mutationFn: async ({ name, parent_id, description, apiURL = withBasePath('/api') }: CreateFolderParams) => {
             return apiClient.post(`${apiURL}/folders`, { name, parent_id, description });
         },
         onSuccess: () => {
@@ -45,7 +46,7 @@ export function useRenameFolder() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ id, name, system_id, apiURL = '/api' }: RenameFolderParams) => {
+        mutationFn: async ({ id, name, system_id, apiURL = withBasePath('/api') }: RenameFolderParams) => {
             return apiClient.put(`${apiURL}/folders/${id}`, { name, system_id });
         },
         onSuccess: () => {
@@ -59,7 +60,7 @@ export function useDeleteFolder() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ id, force = false, apiURL = '/api' }: DeleteFolderParams) => {
+        mutationFn: async ({ id, force = false, apiURL = withBasePath('/api') }: DeleteFolderParams) => {
             // ApiError already includes .status and .data for 409 handling in Folders.tsx
             await apiClient.delete(`${apiURL}/folders/${id}${force ? '?force=true' : ''}`);
             return true;
@@ -81,7 +82,7 @@ export function useMoveItemsMutation() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ item_ids, destination_parent_id, item_names, apiURL = '/api' }: MoveItemsParams) => {
+        mutationFn: async ({ item_ids, destination_parent_id, item_names, apiURL = withBasePath('/api') }: MoveItemsParams) => {
             return apiClient.post(`${apiURL}/folders/move-items`, {
                 item_ids: item_ids.map(String),
                 destination_parent_id: destination_parent_id !== null ? String(destination_parent_id) : null,
@@ -118,7 +119,7 @@ export function useAddFolderTagMutation() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ folderId, tag, apiURL = '/api', lang = 'en' }: AddFolderTagParams) => {
+        mutationFn: async ({ folderId, tag, apiURL = withBasePath('/api'), lang = 'en' }: AddFolderTagParams) => {
             const cleanTag = tag.trim();
             if (!cleanTag) throw new Error('Tag cannot be empty');
 

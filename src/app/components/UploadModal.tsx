@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
 import { LoadingButton } from './LoadingButton';
 import { UploadModalProps } from '../../interfaces/PropsInterfaces';
+import { withBasePath } from '../../lib/basePath';
 
 const MAX_RETRIES_PER_FILE = 3; // Max attempts per file before moving to end of queue
 
@@ -413,7 +414,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose, apiURL, theme
             onDragOver={onDragOver}
             onDragLeave={onDragLeave}
             className={`flex-1 border-2 border-dashed rounded-xl flex flex-col justify-center items-center p-4 md:p-8 text-center transition-colors min-h-[150px] ${isDragOver ? 'border-red-500 bg-[#222]' : 'border-gray-600'}`}>
-            <Image src="/upload.svg" alt="Upload Icon" width={40} height={40} className="text-gray-400 mb-2 invert" />
+            <Image src={withBasePath('/upload.svg')} alt="Upload Icon" width={40} height={40} className="text-gray-400 mb-2 invert" />
             <p className="mt-2 text-lg text-gray-300">{t('dragAndDrop')}</p>
             <p className="text-sm text-gray-500">{t('or')}</p>
 
@@ -429,7 +430,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose, apiURL, theme
               className="mt-2 cursor-pointer px-4 py-2 bg-indigo-700 text-white text-sm font-medium rounded-md hover:bg-indigo-800 transition flex items-center gap-2"
               title={t('selectFolderTooltip')}
             >
-              <Image src="/folder.svg" alt="" width={16} height={16} className="brightness-0 invert" />
+              <Image src={withBasePath('/folder.svg')} alt="" width={16} height={16} className="brightness-0 invert" />
               {t('selectFolder')}
             </label>
             <input

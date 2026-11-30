@@ -6,6 +6,16 @@
  * - Automatic retry with exponential backoff for transient failures
  * - AbortSignal support for request cancellation
  */
+import { stripBasePath, withBasePath } from './basePath';
+
+function redirectToLoginIfNeeded(): void {
+    if (typeof window === 'undefined') return;
+    const path = stripBasePath(window.location.pathname);
+    if (path.startsWith('/login')) return;
+    const search = window.location.search;
+    const redirectParam = (path === '/' && !search) ? '' : `?redirect=${encodeURIComponent(path + search)}`;
+    window.location.href = withBasePath(`/login${redirectParam}`);
+}
 
 export class ApiError extends Error {
     status: number;
@@ -138,12 +148,7 @@ async function handleResponse(response: Response): Promise<any> {
             // Response body is not JSON
         }
         // Auto-redirect to login on 401
-        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
-            const path = window.location.pathname;
-            const search = window.location.search;
-            const redirectParam = (path === '/' && !search) ? '' : `?redirect=${encodeURIComponent(path + search)}`;
-            window.location.href = `/login${redirectParam}`;
-        }
+        redirectToLoginIfNeeded();
         const message = data?.detail || data?.error || data?.message || 'Unauthorized';
         throw new ApiError(message, 401, data);
     }
@@ -186,8 +191,9 @@ const DEFAULT_HEADERS: Record<string, string> = {
 
 export const apiClient = {
     async get<T = any>(url: string, options?: RequestInit): Promise<T> {
+        const resolvedUrl = withBasePath(url);
         return fetchWithRetry(async () => {
-            const response = await fetch(url, {
+            const response = await fetch(resolvedUrl, {
                 ...options,
                 method: 'GET',
                 credentials: 'include',
@@ -198,9 +204,10 @@ export const apiClient = {
     },
 
     async post<T = any>(url: string, body?: any, options?: RequestInit): Promise<T> {
+        const resolvedUrl = withBasePath(url);
         return fetchWithRetry(async () => {
             const isFormData = body instanceof FormData;
-            const response = await fetch(url, {
+            const response = await fetch(resolvedUrl, {
                 ...options,
                 method: 'POST',
                 credentials: 'include',
@@ -214,8 +221,9 @@ export const apiClient = {
     },
 
     async put<T = any>(url: string, body?: any, options?: RequestInit): Promise<T> {
+        const resolvedUrl = withBasePath(url);
         return fetchWithRetry(async () => {
-            const response = await fetch(url, {
+            const response = await fetch(resolvedUrl, {
                 ...options,
                 method: 'PUT',
                 credentials: 'include',
@@ -227,8 +235,9 @@ export const apiClient = {
     },
 
     async delete<T = any>(url: string, options?: RequestInit): Promise<T> {
+        const resolvedUrl = withBasePath(url);
         return fetchWithRetry(async () => {
-            const response = await fetch(url, {
+            const response = await fetch(resolvedUrl, {
                 ...options,
                 method: 'DELETE',
                 credentials: 'include',
@@ -243,19 +252,15 @@ export const apiClient = {
      * we don't want JSON parsing. Still does 401 redirect and retries.
      */
     async raw(url: string, options?: RequestInit): Promise<Response> {
+        const resolvedUrl = withBasePath(url);
         return fetchWithRetry(async () => {
-            const response = await fetch(url, {
+            const response = await fetch(resolvedUrl, {
                 ...options,
                 credentials: 'include',
                 headers: { ...DEFAULT_HEADERS, ...(options?.headers || {}) },
             });
             if (response.status === 401) {
-                if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
-                    const path = window.location.pathname;
-                    const search = window.location.search;
-                    const redirectParam = (path === '/' && !search) ? '' : `?redirect=${encodeURIComponent(path + search)}`;
-                    window.location.href = `/login${redirectParam}`;
-                }
+                redirectToLoginIfNeeded();
                 throw new ApiError('Unauthorized', 401);
             }
             if (!response.ok) {

@@ -6,6 +6,7 @@ import { LoadingButton } from './LoadingButton';
 import ExifReader from 'exifreader';
 import { UploadStatus, UploadableFile } from '../../interfaces';
 import { apiClient } from '../../lib/apiClient';
+import { withBasePath } from '../../lib/basePath';
 
 const formatDateTimeForAPI = (date: Date | null): string | null => {
   if (!date) return null;
@@ -473,14 +474,14 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({ onClose, a
       <div className="flex-shrink-0 flex justify-between items-center mb-6 bg-blue-900/30 p-4 rounded-lg border border-blue-800">
         <div className="flex flex-col">
           <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-            <Image src="/folder.svg" alt="" width={24} height={24} className="brightness-0 invert" />
+            <Image src={withBasePath('/folder.svg')} alt="" width={24} height={24} className="brightness-0 invert" />
             {t('uploadToFolder')}
           </h2>
           <p className="text-sm text-gray-300 mt-1">
             {t('targetDirectory')} <span className="text-blue-300 font-bold underline">{parentName || t('home')}</span>
           </p>
         </div>
-        <button onClick={handleClose} disabled={isUploading || isCreatingFolder} className="text-gray-400 hover:text-white disabled:opacity-50 p-1"><Image src="/icons/close.svg" alt="" width={24} height={24} className="invert" /></button>
+        <button onClick={handleClose} disabled={isUploading || isCreatingFolder} className="text-gray-400 hover:text-white disabled:opacity-50 p-1"><Image src={withBasePath('/icons/close.svg')} alt="" width={24} height={24} className="invert" /></button>
       </div>
 
       {/* Folder Upload Section - Show when a folder is selected */}
@@ -488,7 +489,7 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({ onClose, a
         <div className="flex-shrink-0 mb-4 bg-indigo-900/30 p-4 rounded-lg border border-indigo-700">
           <div className="flex flex-col md:flex-row md:items-center gap-4">
             <div className="flex items-center gap-2">
-              <Image src="/folder.svg" alt="" width={20} height={20} className="brightness-0 invert" />
+              <Image src={withBasePath('/folder.svg')} alt="" width={20} height={20} className="brightness-0 invert" />
               <span className="text-white font-medium">{t('folderUploadDetected') || 'Folder detected:'}</span>
             </div>
             <div className="flex-1 flex items-center gap-3">
@@ -513,7 +514,7 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({ onClose, a
         <div className="w-full md:w-1/3 flex flex-col">
           <div
             className={`flex-1 border-2 border-dashed rounded-xl flex flex-col justify-center items-center p-4 md:p-8 text-center transition-colors min-h-[150px] ${isDragOver ? 'border-blue-500 bg-[#222]' : 'border-gray-600'}`}>
-            <Image src="/upload.svg" alt="Upload Icon" width={40} height={40} className="text-gray-400 mb-2 invert" />
+            <Image src={withBasePath('/upload.svg')} alt="Upload Icon" width={40} height={40} className="text-gray-400 mb-2 invert" />
             <p className="mt-2 text-lg text-gray-300">{t('dragAndDrop')}</p>
             <p className="text-sm text-gray-500">{t('or')}</p>
 
@@ -529,7 +530,7 @@ export const FolderUploadModal: React.FC<FolderUploadModalProps> = ({ onClose, a
               className="mt-2 cursor-pointer px-4 py-2 bg-indigo-700 text-white text-sm font-medium rounded-md hover:bg-indigo-800 transition flex items-center gap-2"
               title={t('selectFolderTooltip')}
             >
-              <Image src="/folder.svg" alt="" width={16} height={16} className="brightness-0 invert" />
+              <Image src={withBasePath('/folder.svg')} alt="" width={16} height={16} className="brightness-0 invert" />
               {t('selectFolder')}
             </label>
             <input

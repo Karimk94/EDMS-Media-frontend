@@ -8,6 +8,7 @@ import { useTranslations } from '../../hooks/useTranslations';
 import { InfiniteSelect } from '../../components/InfiniteSelect';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import * as XLSX from 'xlsx';
+import { withBasePath } from '../../../lib/basePath';
 
 interface EdmsPerson {
     system_id: number;
@@ -101,7 +102,7 @@ export default function EdmsUsersTab() {
 
     const clearServerCacheMutation = useMutation({
         mutationFn: async () => {
-            const response = await fetch('/api/admin/edocs/clear-cache', {
+            const response = await fetch(withBasePath('/api/admin/edocs/clear-cache'), {
                 method: 'POST',
                 credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
@@ -137,7 +138,7 @@ export default function EdmsUsersTab() {
             }
 
             // Fetch all export data from optimized endpoint
-            const response = await fetch(`/api/edms-people/export?${params}`, { credentials: 'include' });
+            const response = await fetch(withBasePath(`/api/edms-people/export?${params}`), { credentials: 'include' });
             if (!response.ok) {
                 const errorData = await response.json();
                 throw new Error(errorData.detail || 'Failed to fetch export data');
@@ -201,7 +202,7 @@ export default function EdmsUsersTab() {
             if (debouncedSearchQuery.length >= 3) {
                 params.append('search', debouncedSearchQuery);
             }
-            const response = await fetch(`/api/edms-people?${params}`, { credentials: 'include' });
+            const response = await fetch(withBasePath(`/api/edms-people?${params}`), { credentials: 'include' });
             if (!response.ok) throw new Error('Failed to fetch EDMS people');
             return response.json();
         },
@@ -214,7 +215,7 @@ export default function EdmsUsersTab() {
         queryKey: ['hr-employees', debouncedHrSearchQuery],
         queryFn: async () => {
             if (debouncedHrSearchQuery.length < 3) return [];
-            const response = await fetch(`/api/edms-people/hr-employees?search=${encodeURIComponent(debouncedHrSearchQuery)}`, { credentials: 'include' });
+            const response = await fetch(withBasePath(`/api/edms-people/hr-employees?search=${encodeURIComponent(debouncedHrSearchQuery)}`), { credentials: 'include' });
             if (!response.ok) throw new Error('Failed to fetch HR employees');
             return response.json();
         },
@@ -225,7 +226,7 @@ export default function EdmsUsersTab() {
     const { data: groups } = useQuery({
         queryKey: ['edms-groups'],
         queryFn: async () => {
-            const response = await fetch('/api/edms-people/groups', { credentials: 'include' });
+            const response = await fetch(withBasePath('/api/edms-people/groups'), { credentials: 'include' });
             if (!response.ok) throw new Error('Failed to fetch groups');
             return response.json();
         },
@@ -235,7 +236,7 @@ export default function EdmsUsersTab() {
     const { data: agencies } = useQuery({
         queryKey: ['hr-agencies'],
         queryFn: async () => {
-            const res = await fetch('/api/edms-people/hr/agencies', { credentials: 'include' });
+            const res = await fetch(withBasePath('/api/edms-people/hr/agencies'), { credentials: 'include' });
             if (!res.ok) return [];
             return res.json();
         }
@@ -245,7 +246,7 @@ export default function EdmsUsersTab() {
         queryKey: ['hr-departments', selectedAgency],
         queryFn: async () => {
             if (!selectedAgency) return [];
-            const res = await fetch(`/api/edms-people/hr/departments?agency_id=${selectedAgency}`, { credentials: 'include' });
+            const res = await fetch(withBasePath(`/api/edms-people/hr/departments?agency_id=${selectedAgency}`), { credentials: 'include' });
             if (!res.ok) return [];
             return res.json();
         },
@@ -256,7 +257,7 @@ export default function EdmsUsersTab() {
         queryKey: ['hr-sections', selectedDept],
         queryFn: async () => {
             if (!selectedDept) return [];
-            const res = await fetch(`/api/edms-people/hr/sections?dept_id=${selectedDept}`, { credentials: 'include' });
+            const res = await fetch(withBasePath(`/api/edms-people/hr/sections?dept_id=${selectedDept}`), { credentials: 'include' });
             if (!res.ok) return [];
             return res.json();
         },
@@ -268,7 +269,7 @@ export default function EdmsUsersTab() {
         queryKey: ['edms-person-details', editPerson?.system_id],
         queryFn: async () => {
             if (!editPerson) return null;
-            const response = await fetch(`/api/edms-people/${editPerson.system_id}/details`, { credentials: 'include' });
+            const response = await fetch(withBasePath(`/api/edms-people/${editPerson.system_id}/details`), { credentials: 'include' });
             if (!response.ok) throw new Error('Failed to fetch person details');
             return response.json();
         },
@@ -365,7 +366,7 @@ export default function EdmsUsersTab() {
                 hr_login: selectedHrEmployee?.login,
                 hr_empno: selectedHrEmployee?.empno
             };
-            const response = await fetch('/api/edms-people', {
+            const response = await fetch(withBasePath('/api/edms-people'), {
                 method: 'POST',
                 credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
@@ -400,7 +401,7 @@ export default function EdmsUsersTab() {
                 additional_groups: formData.additional_groups.map(g => parseInt(g)).filter(Boolean),
                 network_aliases: formData.network_aliases.split('\n').filter(a => a.trim()),
             };
-            const response = await fetch(`/api/edms-people/${editPerson.system_id}`, {
+            const response = await fetch(withBasePath(`/api/edms-people/${editPerson.system_id}`), {
                 method: 'PUT',
                 credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
@@ -535,7 +536,7 @@ export default function EdmsUsersTab() {
                     {clearServerCacheMutation.isPending ? (
                         <Spinner size="sm" />
                     ) : (
-                        <Image src="/icons/refresh.svg" alt="" width={16} height={16} className="h-4 w-4 invert" />
+                        <Image src={withBasePath('/icons/refresh.svg')} alt="" width={16} height={16} className="h-4 w-4 invert" />
                     )}
                     <span hidden>{clearServerCacheMutation.isPending ? 'Refreshing...' : 'Refresh Cache'}</span>
                 </button>

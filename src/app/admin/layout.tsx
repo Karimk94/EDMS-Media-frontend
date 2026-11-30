@@ -10,6 +10,7 @@ import { useUserPreferences } from '../../hooks/useUserPreferences';
 import { PageSpinner } from '../components/Spinner';
 import { UserAccessBadge } from '../components/UserAccessBadge';
 import { useTranslations } from '../hooks/useTranslations';
+import { withBasePath } from '../../lib/basePath';
 
 interface AdminLayoutProps {
     children: ReactNode;
@@ -70,7 +71,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                             className="p-2 rounded-full text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
                             aria-label={t('backToDashboard')}
                         >
-                            <Image src="/icons/chevron-left.svg" alt="" width={24} height={24} className="w-6 h-6 dark:invert" />
+                            <Image src={withBasePath('/icons/chevron-left.svg')} alt="" width={24} height={24} className="w-6 h-6 dark:invert" />
                         </Link>
                         <Link href="/admin">
                             <h1 className="text-xl font-bold text-gray-900 dark:text-white ml-4 cursor-pointer">
@@ -91,9 +92,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                             aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
                         >
                             {theme === 'light' ? (
-                                <Image src="/moon.svg" alt="Dark Mode" width={20} height={20} />
+                                <Image src={withBasePath('/moon.svg')} alt="Dark Mode" width={20} height={20} />
                             ) : (
-                                <Image src="/sun.svg" alt="Light Mode" width={20} height={20} className="invert" />
+                                <Image src={withBasePath('/sun.svg')} alt="Light Mode" width={20} height={20} className="invert" />
                             )}
                         </button>
                     </div>
