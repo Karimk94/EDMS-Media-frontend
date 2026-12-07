@@ -315,9 +315,19 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     };
 
     const handleSectionChange = (section: ActiveSection) => {
+        if (section === activeSection) {
+            queryClient.invalidateQueries({ queryKey: ['documents'] });
+            if (section === 'folders') {
+                setFolderRefreshTrigger(prev => prev + 1);
+                queryClient.invalidateQueries({ queryKey: ['folders'] });
+            }
+            return;
+        }
+
         if (section === 'recent') router.push('/');
         else if (section === 'favorites') router.push('/favorites');
-        else if (section === 'folders') router.push('/folders');    };
+        else if (section === 'folders') router.push('/folders');
+    };
 
     const handleFolderClick = (folder: 'images' | 'videos' | 'files') => {
         setActiveFolder(folder); setCurrentPage(1);

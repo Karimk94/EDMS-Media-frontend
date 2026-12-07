@@ -57,6 +57,7 @@ export default function AdminPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [hasAccess, setHasAccess] = useState(false);
     const [isUpperAdmin, setIsUpperAdmin] = useState(false);
+    const [canManageAdminTabs, setCanManageAdminTabs] = useState(false);
 
     const { user } = useAuth();
     const lang = user?.lang || 'en';
@@ -99,14 +100,14 @@ export default function AdminPage() {
     const [userFilter, setUserFilter] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
 
-    // Users Query (Upper-level admins only)
-    const { data: usersData, isLoading: isLoadingUsers } = useUsers(currentPage, userFilter, !!hasAccess && isUpperAdmin);
+    // Users Query (Admin security level and upper admins)
+    const { data: usersData, isLoading: isLoadingUsers } = useUsers(currentPage, userFilter, !!hasAccess && canManageAdminTabs);
     const users = usersData?.users || [];
     const totalUsers = usersData?.total || 0;
     const hasMore = usersData?.has_more || false;
 
-    // Security Levels Query (Upper-level admins only)
-    const { data: securityLevels = [] } = useSecurityLevels(!!hasAccess && isUpperAdmin);
+    // Security Levels Query (Admin security level and upper admins)
+    const { data: securityLevels = [] } = useSecurityLevels(!!hasAccess && canManageAdminTabs);
 
     // Queue status polling
     const {
@@ -223,9 +224,10 @@ export default function AdminPage() {
             setHasAccess(accessData.has_access);
             const upper = accessData.is_upper_admin === true || accessData.admin_level === 'upper';
             setIsUpperAdmin(upper);
+            const canManageTabs = accessData.can_manage_admin_tabs === true;
+            setCanManageAdminTabs(canManageTabs);
             setIsLoading(false);
-            if (!upper) {
-                // Normal admins can access the worker and people tabs
+            if (!canManageTabs) {
                 setActiveAdminTab((prev) => (prev === 'worker' || prev === 'people' ? prev : 'worker'));
             }
         } else if (!checkingAccess && !accessData) {
@@ -500,7 +502,7 @@ export default function AdminPage() {
         <div className="p-6">
             <div className="max-w-6xl mx-auto">
                 <div className="mb-4 flex items-center gap-2 flex-wrap">
-                    {isUpperAdmin && (
+                    {canManageAdminTabs && (
                         <button
                             onClick={() => setActiveAdminTab('users')}
                             className={`px-3 py-2 rounded-md text-sm font-medium ${activeAdminTab === 'users' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}`}
@@ -508,7 +510,7 @@ export default function AdminPage() {
                             {t('adminUsers') || 'Users'}
                         </button>
                     )}
-                    {isUpperAdmin && (
+                    {canManageAdminTabs && (
                         <button
                             onClick={() => setActiveAdminTab('performance')}
                             className={`px-3 py-2 rounded-md text-sm font-medium ${activeAdminTab === 'performance' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}`}
@@ -516,7 +518,7 @@ export default function AdminPage() {
                             {t('uploadPerformance') || 'Upload Performance'}
                         </button>
                     )}
-                    {isUpperAdmin && (
+                    {canManageAdminTabs && (
                         <button
                             onClick={() => setActiveAdminTab('logins')}
                             className={`px-3 py-2 rounded-md text-sm font-medium ${activeAdminTab === 'logins' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}`}
@@ -737,13 +739,13 @@ export default function AdminPage() {
                 </div>
                 )}
 
-                {/* Upload Performance Tab (Upper-level admins only) */}
-                {isUpperAdmin && activeAdminTab === 'performance' && (
+                {/* Upload Performance Tab (Admin security level and upper admins) */}
+                {canManageAdminTabs && activeAdminTab === 'performance' && (
                     <UploadPerformanceTab />
                 )}
 
-                {/* Login History Tab (Upper-level admins only) */}
-                {isUpperAdmin && activeAdminTab === 'logins' && (
+                {/* Login History Tab (Admin security level and upper admins) */}
+                {canManageAdminTabs && activeAdminTab === 'logins' && (
                     <LoginLogsTab />
                 )}
 
@@ -752,8 +754,8 @@ export default function AdminPage() {
                     <PeopleTab />
                 )}
 
-                {/* Users Table Card (Upper-level admins only) */}
-                {isUpperAdmin && activeAdminTab === 'users' && (
+                {/* Users Table Card (Admin security level and upper admins) */}
+                {canManageAdminTabs && activeAdminTab === 'users' && (
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
                     {/* Table Header with Search and Add Button */}
                     <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">

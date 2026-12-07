@@ -156,7 +156,8 @@ export interface AdminAccessResponse {
     has_access: boolean;
     username: string | null;
     is_upper_admin?: boolean;
-    admin_level?: 'upper' | 'normal' | null;
+    can_manage_admin_tabs?: boolean;
+    admin_level?: 'upper' | 'admin' | 'normal' | 'editor' | null;
 }
 
 

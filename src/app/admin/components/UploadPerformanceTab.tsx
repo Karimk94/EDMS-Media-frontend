@@ -22,6 +22,13 @@ type ScopeOption = 'media' | 'all';
 type DatePreset = 'all' | 'today' | 'yesterday' | 'this_week' | 'last_7' | 'this_month' | 'last_month' | 'this_year' | 'custom';
 
 
+function formatDateForInput(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
 function formatSessionDuration(loginStr: string | null | undefined, logoutStr: string | null | undefined, isActive: boolean | undefined): string {
     if (!loginStr) return '-';
     const loginTime = new Date(loginStr).getTime();
@@ -60,9 +67,9 @@ export default function UploadPerformanceTab() {
     // -------------------------------------------------------------------------
     // Filter State
     // -------------------------------------------------------------------------
-    const [datePreset, setDatePreset] = useState<DatePreset>('all');
-    const [dateFrom, setDateFrom] = useState<string>('');
-    const [dateTo, setDateTo] = useState<string>('');
+    const [datePreset, setDatePreset] = useState<DatePreset>('today');
+    const [dateFrom, setDateFrom] = useState<string>(() => formatDateForInput(new Date()));
+    const [dateTo, setDateTo] = useState<string>(() => formatDateForInput(new Date()));
     const [selectedUser, setSelectedUser] = useState<string>('');
     const [groupBy, setGroupBy] = useState<GroupByOption>('user');
     const [scope, setScope] = useState<ScopeOption>('media');
@@ -100,8 +107,6 @@ export default function UploadPerformanceTab() {
         setPage(1);
 
         const now = new Date();
-        const formatDate = (d: Date) => d.toISOString().split('T')[0];
-
         if (preset === 'all') {
             setDateFrom('');
             setDateTo('');
@@ -109,7 +114,7 @@ export default function UploadPerformanceTab() {
         }
 
         if (preset === 'today') {
-            const todayStr = formatDate(now);
+            const todayStr = formatDateForInput(now);
             setDateFrom(todayStr);
             setDateTo(todayStr);
             return;
@@ -118,7 +123,7 @@ export default function UploadPerformanceTab() {
         if (preset === 'yesterday') {
             const yest = new Date(now);
             yest.setDate(yest.getDate() - 1);
-            const yestStr = formatDate(yest);
+            const yestStr = formatDateForInput(yest);
             setDateFrom(yestStr);
             setDateTo(yestStr);
             return;
@@ -130,38 +135,38 @@ export default function UploadPerformanceTab() {
             const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
             const monday = new Date(now);
             monday.setDate(monday.getDate() - diffToMonday);
-            setDateFrom(formatDate(monday));
-            setDateTo(formatDate(now));
+            setDateFrom(formatDateForInput(monday));
+            setDateTo(formatDateForInput(now));
             return;
         }
 
         if (preset === 'last_7') {
             const sevenDaysAgo = new Date(now);
             sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-            setDateFrom(formatDate(sevenDaysAgo));
-            setDateTo(formatDate(now));
+            setDateFrom(formatDateForInput(sevenDaysAgo));
+            setDateTo(formatDateForInput(now));
             return;
         }
 
         if (preset === 'this_month') {
             const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-            setDateFrom(formatDate(firstDay));
-            setDateTo(formatDate(now));
+            setDateFrom(formatDateForInput(firstDay));
+            setDateTo(formatDateForInput(now));
             return;
         }
 
         if (preset === 'last_month') {
             const firstDayLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
             const lastDayLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-            setDateFrom(formatDate(firstDayLastMonth));
-            setDateTo(formatDate(lastDayLastMonth));
+            setDateFrom(formatDateForInput(firstDayLastMonth));
+            setDateTo(formatDateForInput(lastDayLastMonth));
             return;
         }
 
         if (preset === 'this_year') {
             const firstDayYear = new Date(now.getFullYear(), 0, 1);
-            setDateFrom(formatDate(firstDayYear));
-            setDateTo(formatDate(now));
+            setDateFrom(formatDateForInput(firstDayYear));
+            setDateTo(formatDateForInput(now));
             return;
         }
     };
