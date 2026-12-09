@@ -85,7 +85,7 @@ const getVideoMimeType = (docname: string): string => {
 export const VideoModal: React.FC<VideoModalProps> = ({
   doc, onClose, apiURL, onUpdateAbstractSuccess, isEditor, t, lang, theme,
   currentDocIndex, totalInGroup, isGrouped, onNavigateNext, onNavigatePrevious,
-  canNavigateNext, canNavigatePrevious, searchTerm, searchMatchField, searchFieldValue,
+  canNavigateNext, canNavigatePrevious, searchTerm, searchMatchField, searchFieldValue, searchMatchMethod,
 }) => {
   const focusTrapRef = useFocusTrap(onClose);
   const [isEditingDate, setIsEditingDate] = useState(false);
@@ -309,6 +309,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({
           searchTerm={searchTerm}
           searchMatchField={searchMatchField}
           searchFieldValue={searchFieldValue}
+          searchMatchMethod={searchMatchMethod}
           lang={lang}
           t={t}
         />

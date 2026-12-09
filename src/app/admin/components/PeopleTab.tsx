@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { LkpPerson, useAdmin } from "../../../hooks/useAdmin";
 import { useAuth } from "../../../hooks/useAuth";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
@@ -10,6 +11,7 @@ import { useTranslations } from "../../hooks/useTranslations";
 import { PersonAvatar } from "../../components/PersonAvatar";
 import { Spinner } from "../../components/Spinner";
 import { withBasePath } from "../../../lib/basePath";
+import { isEnglishPersonName } from "../../../lib/personName";
 
 const ITEMS_PER_PAGE = 20;
 const MAX_THUMBNAIL_BYTES = 10 * 1024 * 1024;
@@ -33,6 +35,7 @@ function isSupportedImageFile(file: File): boolean {
 }
 
 export default function PeopleTab() {
+    const router = useRouter();
     const { user } = useAuth();
     const lang = user?.lang || "en";
     const t = useTranslations(lang as "en" | "ar");
@@ -158,6 +161,13 @@ export default function PeopleTab() {
         setModalState({ mode: "edit", person });
     };
 
+    const viewPersonDocuments = (person: LkpPerson) => {
+        const params = new URLSearchParams();
+        if (person.name_english) params.set("personEnglish", person.name_english);
+        if (person.name_arabic) params.set("personArabic", person.name_arabic);
+        router.push(`/?${params.toString()}`);
+    };
+
     const handleSelectThumbnailFile = (file: File | null | undefined) => {
         if (!file) return;
         if (!isSupportedImageFile(file)) {
@@ -208,13 +218,16 @@ export default function PeopleTab() {
             setFormError(t("englishNameRequired") || "English name is required");
             return;
         }
+        if (!isEnglishPersonName(trimmedEnglish)) {
+            setFormError(t("personNameEnglishLettersOnly") || "Use English letters only, with spaces, apostrophes, hyphens, or periods as needed.");
+            return;
+        }
 
         setFormError(null);
         try {
             if (modalState.mode === "add") {
                 const res = await addLkpPerson({
                     name_english: trimmedEnglish,
-                    name_arabic: trimmedArabic,
                 });
                 const createdPerson: LkpPerson | undefined = res?.person;
 
@@ -412,6 +425,13 @@ export default function PeopleTab() {
                                     {formatDate(person.last_update)}
                                 </td>
                                 <td className="px-6 py-3 whitespace-nowrap text-right text-sm font-medium space-x-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => viewPersonDocuments(person)}
+                                        className="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+                                    >
+                                        {t("viewDocuments") || "View Documents"}
+                                    </button>
                                     <button
                                         type="button"
                                         onClick={() => openEditModal(person)}
@@ -632,26 +652,38 @@ export default function PeopleTab() {
                                         placeholder={t("enterEnglishName") || "Enter English name..."}
                                         className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                     />
+                                    {nameEnglish.trim() && !isEnglishPersonName(nameEnglish) && (
+                                        <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                                            {t("personNameEnglishLettersOnly") || "Use English letters only, with spaces, apostrophes, hyphens, or periods as needed."}
+                                        </p>
+                                    )}
+                                    {modalState.mode === "add" && (
+                                        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                            {t("arabicNameAutoTranslated") || "The Arabic name will be translated automatically."}
+                                        </p>
+                                    )}
                                 </div>
 
-                                <div>
-                                    <label
-                                        htmlFor="lkp-person-name-arabic"
-                                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                                    >
-                                        {t("arabicName") || "Arabic Name"}
-                                    </label>
-                                    <input
-                                        id="lkp-person-name-arabic"
-                                        type="text"
-                                        dir="rtl"
-                                        lang="ar"
-                                        value={nameArabic}
-                                        onChange={(e) => setNameArabic(e.target.value)}
-                                        placeholder={t("enterArabicName") || "Enter Arabic name..."}
-                                        className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                    />
-                                </div>
+                                {modalState.mode === "edit" && (
+                                    <div>
+                                        <label
+                                            htmlFor="lkp-person-name-arabic"
+                                            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                                        >
+                                            {t("arabicName") || "Arabic Name"}
+                                        </label>
+                                        <input
+                                            id="lkp-person-name-arabic"
+                                            type="text"
+                                            dir="rtl"
+                                            lang="ar"
+                                            value={nameArabic}
+                                            onChange={(e) => setNameArabic(e.target.value)}
+                                            placeholder={t("enterArabicName") || "Enter Arabic name..."}
+                                            className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                )}
                             </div>
 
                             <div className="flex justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
@@ -665,7 +697,7 @@ export default function PeopleTab() {
                                 </button>
                                 <button
                                     type="submit"
-                                    disabled={!nameEnglish.trim() || isSubmitting}
+                                    disabled={!isEnglishPersonName(nameEnglish) || isSubmitting}
                                     className={`px-6 py-2 text-white rounded-lg font-medium flex items-center gap-2 disabled:bg-gray-400 disabled:cursor-not-allowed ${
                                         modalState.mode === "add"
                                             ? "bg-green-600 hover:bg-green-700"

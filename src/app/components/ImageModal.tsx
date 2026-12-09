@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import DatePicker from 'react-datepicker';
 import { useAnalysis } from '../../hooks/useAnalysis';
@@ -21,6 +21,32 @@ import { useRerunAnalysis } from '../../hooks/useSystemOperations';
 import { useToast } from '../context/ToastContext';
 import { useDocumentMetadata } from '../../hooks/useDocumentMetadata';
 import { withBasePath } from '../../lib/basePath';
+
+const MIN_IMAGE_ZOOM = 1;
+const MAX_IMAGE_ZOOM = 5;
+
+interface ImageTransform {
+  scale: number;
+  x: number;
+  y: number;
+}
+
+interface ImagePointer {
+  x: number;
+  y: number;
+}
+
+interface ImageGesture {
+  type: 'pan' | 'pinch';
+  startX: number;
+  startY: number;
+  startOffsetX: number;
+  startOffsetY: number;
+  startScale: number;
+  startDistance: number;
+  startCenterX: number;
+  startCenterY: number;
+}
 
 const safeParseDate = (dateString: string): Date | null => {
   if (!dateString || dateString === "N/A") return null;
@@ -77,6 +103,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({
   searchTerm,
   searchMatchField,
   searchFieldValue,
+  searchMatchMethod,
 }) => {
   const focusTrapRef = useFocusTrap(onClose);
   const [view, setView] = useState<'image' | 'analysis'>('image');
@@ -87,7 +114,164 @@ export const ImageModal: React.FC<ImageModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const originalImageBlob = useRef<Blob | null>(null);
   const imageContainerRef = useRef<HTMLDivElement>(null);
+  const imageElementRef = useRef<HTMLImageElement>(null);
   const lastImageSrcRef = useRef<string | null>(null);
+  const [imageTransform, setImageTransform] = useState<ImageTransform>({ scale: 1, x: 0, y: 0 });
+  const imageTransformRef = useRef<ImageTransform>({ scale: 1, x: 0, y: 0 });
+  const activePointersRef = useRef(new Map<number, ImagePointer>());
+  const imageGestureRef = useRef<ImageGesture | null>(null);
+  const [isImageDragging, setIsImageDragging] = useState(false);
+
+  const updateImageTransform = useCallback((nextTransform: ImageTransform) => {
+    imageTransformRef.current = nextTransform;
+    setImageTransform(nextTransform);
+  }, []);
+
+  const constrainImagePan = useCallback((x: number, y: number, scale: number) => {
+    const container = imageContainerRef.current;
+    if (!container) return { x, y };
+
+    const { width, height } = container.getBoundingClientRect();
+    const image = imageElementRef.current;
+    const naturalWidth = image?.naturalWidth || width;
+    const naturalHeight = image?.naturalHeight || height;
+    const fitScale = Math.min(width / naturalWidth, height / naturalHeight);
+    const maxX = Math.max(0, (naturalWidth * fitScale * scale - width) / 2);
+    const maxY = Math.max(0, (naturalHeight * fitScale * scale - height) / 2);
+
+    return {
+      x: Math.max(-maxX, Math.min(maxX, x)),
+      y: Math.max(-maxY, Math.min(maxY, y)),
+    };
+  }, []);
+
+  const zoomImageAt = useCallback((requestedScale: number, clientX?: number, clientY?: number) => {
+    const container = imageContainerRef.current;
+    const current = imageTransformRef.current;
+    const scale = Math.max(MIN_IMAGE_ZOOM, Math.min(MAX_IMAGE_ZOOM, requestedScale));
+    if (!container) {
+      updateImageTransform({ scale, x: 0, y: 0 });
+      return;
+    }
+
+    const rect = container.getBoundingClientRect();
+    const focusX = clientX === undefined ? rect.width / 2 : clientX - rect.left;
+    const focusY = clientY === undefined ? rect.height / 2 : clientY - rect.top;
+    const offsetX = focusX - rect.width / 2 -
+      (focusX - rect.width / 2 - current.x) * (scale / current.scale);
+    const offsetY = focusY - rect.height / 2 -
+      (focusY - rect.height / 2 - current.y) * (scale / current.scale);
+    const pan = scale === MIN_IMAGE_ZOOM
+      ? { x: 0, y: 0 }
+      : constrainImagePan(offsetX, offsetY, scale);
+
+    updateImageTransform({ scale, ...pan });
+  }, [constrainImagePan, updateImageTransform]);
+
+  const resetImageZoom = useCallback(() => {
+    updateImageTransform({ scale: MIN_IMAGE_ZOOM, x: 0, y: 0 });
+  }, [updateImageTransform]);
+
+  const getPointerPosition = (event: React.PointerEvent<HTMLDivElement>): ImagePointer => {
+    const rect = imageContainerRef.current?.getBoundingClientRect();
+    return rect
+      ? { x: event.clientX - rect.left, y: event.clientY - rect.top }
+      : { x: event.clientX, y: event.clientY };
+  };
+
+  const handleImagePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.target instanceof Element && event.target.closest('button')) return;
+
+    const position = getPointerPosition(event);
+    const pointers = activePointersRef.current;
+    pointers.set(event.pointerId, position);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+
+    const current = imageTransformRef.current;
+    const points = Array.from(pointers.values());
+    if (points.length >= 2) {
+      const [first, second] = points;
+      const centerX = (first.x + second.x) / 2;
+      const centerY = (first.y + second.y) / 2;
+      imageGestureRef.current = {
+        type: 'pinch',
+        startX: 0,
+        startY: 0,
+        startOffsetX: current.x,
+        startOffsetY: current.y,
+        startScale: current.scale,
+        startDistance: Math.hypot(second.x - first.x, second.y - first.y),
+        startCenterX: centerX,
+        startCenterY: centerY,
+      };
+      return;
+    }
+
+    if (current.scale > MIN_IMAGE_ZOOM) {
+      imageGestureRef.current = {
+        type: 'pan',
+        startX: position.x,
+        startY: position.y,
+        startOffsetX: current.x,
+        startOffsetY: current.y,
+        startScale: current.scale,
+        startDistance: 0,
+        startCenterX: 0,
+        startCenterY: 0,
+      };
+      setIsImageDragging(true);
+    }
+  };
+
+  const handleImagePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!activePointersRef.current.has(event.pointerId)) return;
+
+    const position = getPointerPosition(event);
+    activePointersRef.current.set(event.pointerId, position);
+    const gesture = imageGestureRef.current;
+    if (!gesture) return;
+
+    event.preventDefault();
+    const points = Array.from(activePointersRef.current.values());
+    if (gesture.type === 'pinch' && points.length >= 2) {
+      const [first, second] = points;
+      const distance = Math.hypot(second.x - first.x, second.y - first.y);
+      const centerX = (first.x + second.x) / 2;
+      const centerY = (first.y + second.y) / 2;
+      const scale = Math.max(
+        MIN_IMAGE_ZOOM,
+        Math.min(MAX_IMAGE_ZOOM, gesture.startScale * distance / Math.max(gesture.startDistance, 1)),
+      );
+      const rect = imageContainerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const offsetX = centerX - rect.width / 2 -
+        (gesture.startCenterX - rect.width / 2 - gesture.startOffsetX) * (scale / gesture.startScale);
+      const offsetY = centerY - rect.height / 2 -
+        (gesture.startCenterY - rect.height / 2 - gesture.startOffsetY) * (scale / gesture.startScale);
+      const pan = scale === MIN_IMAGE_ZOOM
+        ? { x: 0, y: 0 }
+        : constrainImagePan(offsetX, offsetY, scale);
+      updateImageTransform({ scale, ...pan });
+    } else if (gesture.type === 'pan' && points.length === 1) {
+      const pan = constrainImagePan(
+        gesture.startOffsetX + position.x - gesture.startX,
+        gesture.startOffsetY + position.y - gesture.startY,
+        imageTransformRef.current.scale,
+      );
+      updateImageTransform({ ...imageTransformRef.current, ...pan });
+    }
+  };
+
+  const handleImagePointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    activePointersRef.current.delete(event.pointerId);
+    imageGestureRef.current = null;
+    setIsImageDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
 
   const [viewOriginalMode, setViewOriginalMode] = useState<boolean>(false);
   const [isLinkOriginalModalOpen, setIsLinkOriginalModalOpen] = useState<boolean>(false);
@@ -142,6 +326,32 @@ export const ImageModal: React.FC<ImageModalProps> = ({
   const [tagsRefreshKey, setTagsRefreshKey] = useState(0);
   const [isFavorite, setIsFavorite] = useState(doc.is_favorite);
   const [isFullScreen, setIsFullScreen] = useState(false);
+
+  useEffect(() => {
+    resetImageZoom();
+    activePointersRef.current.clear();
+    imageGestureRef.current = null;
+    setIsImageDragging(false);
+  }, [doc.doc_id, imageSrc, originalImageSrc, viewOriginalMode, resetImageZoom]);
+
+  useEffect(() => {
+    const container = imageContainerRef.current;
+    if (!container || view !== 'image' || !imageSrc) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      const currentScale = imageTransformRef.current.scale;
+      const nextScale = Math.max(
+        MIN_IMAGE_ZOOM,
+        Math.min(MAX_IMAGE_ZOOM, currentScale * Math.exp(-event.deltaY * 0.002)),
+      );
+      if (nextScale === currentScale && event.deltaY > 0) return;
+      event.preventDefault();
+      zoomImageAt(nextScale, event.clientX, event.clientY);
+    };
+
+    container.addEventListener('wheel', handleWheel, { passive: false });
+    return () => container.removeEventListener('wheel', handleWheel);
+  }, [imageSrc, isFullScreen, view, zoomImageAt]);
 
   const { download, isDownloading } = useDownload();
   const { setDocumentStatus } = useReviewStatus([doc.doc_id], apiURL, isEditor);
@@ -376,11 +586,28 @@ export const ImageModal: React.FC<ImageModalProps> = ({
         } else {
           onClose();
         }
+        return;
+      }
+
+      if (view !== 'image') return;
+
+      const target = e.target as HTMLElement | null;
+      if (target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName || '')) return;
+
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        zoomImageAt(imageTransformRef.current.scale * 1.25);
+      } else if (e.key === '-') {
+        e.preventDefault();
+        zoomImageAt(imageTransformRef.current.scale / 1.25);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        resetImageZoom();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, isFullScreen]);
+  }, [onClose, isFullScreen, resetImageZoom, view, zoomImageAt]);
 
   const { analyzeImage } = useAnalysis();
 
@@ -652,6 +879,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({
           searchTerm={searchTerm}
           searchMatchField={searchMatchField}
           searchFieldValue={searchFieldValue}
+          searchMatchMethod={searchMatchMethod}
           lang={lang}
           t={t}
         />
@@ -685,11 +913,16 @@ export const ImageModal: React.FC<ImageModalProps> = ({
             <div>
               <div
                 ref={imageContainerRef}
+                onPointerDown={handleImagePointerDown}
+                onPointerMove={handleImagePointerMove}
+                onPointerUp={handleImagePointerEnd}
+                onPointerCancel={handleImagePointerEnd}
                 className={
                   isFullScreen
-                    ? `fixed inset-0 z-[60] bg-black flex items-center justify-center h-full w-full`
-                    : `text-center ${imageContainerBg} rounded-lg flex items-center justify-center min-h-[40vh] relative group`
+                    ? `fixed inset-0 z-[60] bg-black flex items-center justify-center h-full w-full overflow-hidden touch-none`
+                    : `text-center ${imageContainerBg} rounded-lg flex items-center justify-center min-h-[40vh] relative group overflow-hidden touch-none`
                 }
+                style={{ cursor: isImageDragging ? 'grabbing' : imageTransform.scale > MIN_IMAGE_ZOOM ? 'grab' : 'default' }}
               >
                 <div className={
                   isFullScreen
@@ -717,10 +950,14 @@ export const ImageModal: React.FC<ImageModalProps> = ({
                       </button>
                     </div>
                   )}
-                  <Image src={(viewOriginalMode && originalImageSrc) ? originalImageSrc : imageSrc}
+                  <Image ref={imageElementRef} src={(viewOriginalMode && originalImageSrc) ? originalImageSrc : imageSrc}
                     alt={doc.docname.replace(/\.[^/.]+$/, "")}
                     fill
                     className="object-contain"
+                    style={{
+                      transform: `translate3d(${imageTransform.x}px, ${imageTransform.y}px, 0) scale(${imageTransform.scale})`,
+                      transformOrigin: 'center center',
+                    }}
                     draggable={false}
                     unoptimized={true}
                     onError={() => {
@@ -738,6 +975,46 @@ export const ImageModal: React.FC<ImageModalProps> = ({
                     <Image src={withBasePath('/icons/close.svg')} alt="" width={32} height={32} className="invert" />
                   </button>
                 )}
+                <div
+                  role="group"
+                  aria-label="Image zoom controls"
+                  className="absolute bottom-4 right-4 z-[70] flex items-center gap-1 rounded-lg bg-black/75 p-1.5 text-white shadow-lg backdrop-blur-sm"
+                  onPointerDown={event => event.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => zoomImageAt(imageTransformRef.current.scale / 1.25)}
+                    disabled={imageTransform.scale <= MIN_IMAGE_ZOOM}
+                    className="flex h-9 w-9 items-center justify-center rounded-md text-xl leading-none hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+                    aria-label="Zoom out"
+                    title="Zoom out (−)"
+                  >
+                    <span aria-hidden="true">−</span>
+                  </button>
+                  <span className="min-w-[3.5rem] text-center text-xs tabular-nums" aria-live="polite">
+                    {Math.round(imageTransform.scale * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => zoomImageAt(imageTransformRef.current.scale * 1.25)}
+                    disabled={imageTransform.scale >= MAX_IMAGE_ZOOM}
+                    className="flex h-9 w-9 items-center justify-center rounded-md text-xl leading-none hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+                    aria-label="Zoom in"
+                    title="Zoom in (+)"
+                  >
+                    <span aria-hidden="true">+</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetImageZoom}
+                    disabled={imageTransform.scale === MIN_IMAGE_ZOOM}
+                    className="ml-1 rounded-md px-2 py-2 text-xs font-medium hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+                    aria-label="Fit image to viewer"
+                    title="Fit image to viewer (0)"
+                  >
+                    Fit
+                  </button>
+                </div>
               </div>
               <div className="mt-4">
                 <CollapsibleSection title={t('details')} theme={theme}>

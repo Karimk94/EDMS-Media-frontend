@@ -18,6 +18,12 @@ interface DocumentsResponseItem {
     thumbnail_url?: string;
     media_type?: string;
     event_name?: string;
+    parent_folder_id?: string | null;
+    parent_folder_name?: string;
+    search_match_field?: string;
+    search_match_value?: string;
+    search_field_value?: string;
+    search_match_method?: 'semantic' | null;
 }
 
 const formatToApiDateTime = (date: Date | null): string => {
@@ -179,6 +185,12 @@ export function useFolderContentSearch({
                 thumbnail_url: doc.thumbnail_url,
                 is_standard: false,
                 event_name: doc.event_name,
+                parent_folder_id: doc.parent_folder_id,
+                parent_folder_name: doc.parent_folder_name,
+                searchMatchField: doc.search_match_field,
+                searchMatchValue: doc.search_match_value,
+                searchFieldValue: doc.search_field_value,
+                searchMatchMethod: doc.search_match_method,
                 // Preserve the original document fields so the modal opened on
                 // click can show the correct title (docname) and abstract
                 // instead of collapsing them into a single `name` value.

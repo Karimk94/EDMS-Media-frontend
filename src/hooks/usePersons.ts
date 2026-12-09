@@ -1,5 +1,5 @@
 
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
 
 export interface Person {
@@ -30,7 +30,7 @@ export interface PersonOption {
 }
 
 interface PersonsResponse {
-    options: any[]; // The raw person objects from API
+    options: Person[];
     hasMore: boolean;
 }
 
@@ -75,11 +75,31 @@ export const fetchGroupMembers = async (groupId: string, page: number, search: s
 };
 
 // Hooks
-export function usePersons({ page = 1, search = '', lang = 'en' }: { page?: number; search?: string; lang?: string } = {}) {
+export function usePersons({
+    page = 1,
+    search = '',
+    lang = 'en',
+    enabled = true
+}: { page?: number; search?: string; lang?: string; enabled?: boolean } = {}) {
     return useQuery({
         queryKey: ['persons', page, search, lang],
         queryFn: () => fetchPersons(page, search, lang),
+        enabled,
         placeholderData: (previousData) => previousData,
+    });
+}
+
+export function useInfinitePersons({
+    search = '',
+    lang = 'en',
+    enabled = true
+}: { search?: string; lang?: string; enabled?: boolean } = {}) {
+    return useInfiniteQuery({
+        queryKey: ['persons', 'infinite', search, lang],
+        queryFn: ({ pageParam }) => fetchPersons(pageParam, search, lang),
+        initialPageParam: 1,
+        getNextPageParam: (lastPage, pages) => lastPage.hasMore ? pages.length + 1 : undefined,
+        enabled,
     });
 }
 

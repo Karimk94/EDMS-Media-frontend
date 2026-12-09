@@ -2,6 +2,7 @@ import { Document } from "../models/Document";
 import { UploadableFile } from "./UploadableFile";
 import { PersonOption } from "../models/PersonOption";
 import { TagObject } from "./TagObject";
+import type { Person } from "../hooks/usePersons";
 
 /**
  * Enhanced modal props for document modals in profile search context
@@ -24,6 +25,7 @@ export interface EnhancedModalProps {
     searchMatchType?: 'like' | 'exact' | 'startsWith';
     searchMatchField?: string; // Which field was matched (e.g., 'document_content', 'title')
     searchFieldValue?: string; // The matched value/snippet returned by profile search
+    searchMatchMethod?: 'semantic' | null;
 }
 
 export interface UploadModalProps {
@@ -392,6 +394,7 @@ export interface SidebarProps {
     isSidebarOpen: boolean;
     activeSection: 'recent' | 'favorites' | 'folders';
     handleSectionChange: (section: 'recent' | 'favorites' | 'folders') => void;
+    onPersonSelect: (person: Person) => void;
     isShowingFullMemories: boolean;
     t: Function;
     lang: 'en' | 'ar';

@@ -1,10 +1,12 @@
 "use client";
 
 import Image from 'next/image';
-import React from 'react';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
 import { SidebarProps } from '../../interfaces/PropsInterfaces';
 import { AdminSidebarItem } from './AdminSidebarItem';
 import { withBasePath } from '../../lib/basePath';
+import { PeopleBrowser } from './PeopleBrowser';
 
 const NavLink: React.FC<{
   icon: string;
@@ -13,7 +15,8 @@ const NavLink: React.FC<{
   isSidebarOpen: boolean;
   onClick: () => void;
   lang: 'en' | 'ar';
-}> = ({ icon, label, isActive, isSidebarOpen, onClick, lang }) => {
+  ariaExpanded?: boolean;
+}> = ({ icon, label, isActive, isSidebarOpen, onClick, lang, ariaExpanded }) => {
   const activeClass = 'bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-white';
   const inactiveClass = 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white';
   const rtlClass = '';
@@ -22,6 +25,7 @@ const NavLink: React.FC<{
     <button
       onClick={onClick}
       aria-label={label}
+      aria-expanded={ariaExpanded}
       className={`relative flex items-center w-full p-3 rounded-lg transition-colors duration-150 ease-in-out group ${isActive ? activeClass : inactiveClass
         } ${rtlClass} ${!isSidebarOpen ? 'justify-center' : ''
         } ${isSidebarOpen ? 'gap-4' : ''
@@ -57,11 +61,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isSidebarOpen,
   activeSection,
   handleSectionChange,
+  onPersonSelect,
   isShowingFullMemories,
   t,
   lang,
   hiddenSections = [],
 }) => {
+  const router = useRouter();
   const getIsActive = (section: 'recent' | 'favorites' | 'folders') => {
     return section === activeSection;
   };
@@ -69,6 +75,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const sidebarWidth = isSidebarOpen ? 'w-60' : 'w-20';
   const padding = isSidebarOpen ? 'p-4' : 'p-3';
   const borderClass = 'border-r';
+  const [isPeopleExpanded, setIsPeopleExpanded] = useState(false);
+  const peopleCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openPeopleDropdown = () => {
+    if (peopleCloseTimer.current) {
+      clearTimeout(peopleCloseTimer.current);
+      peopleCloseTimer.current = null;
+    }
+    setIsPeopleExpanded(true);
+  };
+
+  const closePeopleDropdown = () => {
+    if (peopleCloseTimer.current) clearTimeout(peopleCloseTimer.current);
+    peopleCloseTimer.current = setTimeout(() => {
+      setIsPeopleExpanded(false);
+      peopleCloseTimer.current = null;
+    }, 900);
+  };
+
+  const hidePeopleDropdown = () => {
+    if (peopleCloseTimer.current) clearTimeout(peopleCloseTimer.current);
+    peopleCloseTimer.current = null;
+    setIsPeopleExpanded(false);
+  };
+
+  useEffect(() => () => {
+    if (peopleCloseTimer.current) clearTimeout(peopleCloseTimer.current);
+  }, []);
 
   // Define all nav items
   const navItems: { section: 'recent' | 'favorites' | 'folders'; icon: string; labelKey: string }[] = [
@@ -96,6 +130,43 @@ export const Sidebar: React.FC<SidebarProps> = ({
             lang={lang}
           />
         ))}
+        <div
+          className="relative"
+          onMouseEnter={openPeopleDropdown}
+          onMouseLeave={closePeopleDropdown}
+          onFocus={openPeopleDropdown}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              closePeopleDropdown();
+            }
+          }}
+        >
+          <NavLink
+            icon={withBasePath('/icons/users-plus.svg')}
+            label={t('people') || 'People'}
+            isActive={isPeopleExpanded}
+            isSidebarOpen={isSidebarOpen}
+            onClick={() => {
+              hidePeopleDropdown();
+              router.push('/people');
+            }}
+            lang={lang}
+            ariaExpanded={isPeopleExpanded}
+          />
+          {isPeopleExpanded && (
+            <div className={`rounded-lg bg-[var(--color-bg-sidebar)] ${isSidebarOpen ? 'pt-1 pl-2' : 'absolute left-full top-0 z-50 w-60 border border-[var(--color-border-primary)] shadow-lg'}`}>
+              <PeopleBrowser
+                variant="dropdown"
+                lang={lang}
+                t={t}
+                onPersonSelect={(person) => {
+                  hidePeopleDropdown();
+                  onPersonSelect(person);
+                }}
+              />
+            </div>
+          )}
+        </div>
       </nav>
 
       {/* Admin Section */}

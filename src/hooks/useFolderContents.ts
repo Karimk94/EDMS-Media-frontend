@@ -16,6 +16,12 @@ export interface FolderItem {
     thumbnail_url?: string;
     event_name?: string;
     is_original?: boolean;
+    parent_folder_id?: string | number | null;
+    parent_folder_name?: string;
+    searchMatchField?: string;
+    searchMatchValue?: string;
+    searchFieldValue?: string;
+    searchMatchMethod?: 'semantic' | null;
 }
 
 interface FoldersResponse {
@@ -68,6 +74,48 @@ export function useFolderContents({
         enabled: isEnabled,
         staleTime: 1000 * 60, // 1 minute
         placeholderData: keepPreviousData,
+    });
+}
+
+export function useFolderContentCount({
+    parentId,
+    apiURL = withBasePath('/api'),
+    isEnabled = true,
+    reviewStatus = null,
+}: Pick<UseFolderContentsParams, 'parentId' | 'apiURL' | 'isEnabled' | 'reviewStatus'>) {
+    return useQuery({
+        queryKey: ['folder-content-count', parentId, reviewStatus],
+        queryFn: async () => {
+            const pageSize = 200;
+            const fetchPage = (page: number) => {
+                const params = new URLSearchParams();
+                if (parentId) params.append('parent_id', String(parentId));
+                params.append('scope', 'folders');
+                params.append('page', String(page));
+                params.append('page_size', String(pageSize));
+                if (parentId === 'images') params.append('media_type', 'image');
+                else if (parentId === 'videos') params.append('media_type', 'video');
+                else if (parentId === 'files') params.append('media_type', 'pdf');
+                if (reviewStatus) params.append('review_status', reviewStatus);
+
+                return apiClient.get<FoldersResponse>(`${apiURL}/folders?${params.toString()}`);
+            };
+
+            const firstPage = await fetchPage(1);
+            const remainingPages = await Promise.all(
+                Array.from({ length: Math.max(0, (firstPage.total_pages || 1) - 1) }, (_, index) =>
+                    fetchPage(index + 2)
+                )
+            );
+
+            return [firstPage, ...remainingPages]
+                .flatMap((response) => response.contents)
+                .filter(item =>
+                    item.type === 'file' || (item.type !== 'folder' && item.node_type !== 'N' && item.node_type !== 'F')
+                ).length;
+        },
+        enabled: isEnabled && parentId !== null,
+        staleTime: 1000 * 60,
     });
 }
 

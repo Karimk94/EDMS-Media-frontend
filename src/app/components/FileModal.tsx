@@ -53,7 +53,7 @@ const formatToApiDate = (date: Date | null): string | null => {
 export const FileModal: React.FC<FileModalProps> = ({
   doc, onClose, apiURL, onUpdateAbstractSuccess, isEditor, t, lang, theme,
   currentDocIndex, totalInGroup, isGrouped, onNavigateNext, onNavigatePrevious,
-  canNavigateNext, canNavigatePrevious, searchTerm, searchMatchField, searchFieldValue,
+  canNavigateNext, canNavigatePrevious, searchTerm, searchMatchField, searchFieldValue, searchMatchMethod,
 }) => {
   const focusTrapRef = useFocusTrap(onClose);
   const { updateMetadata, toggleFavorite } = useDocumentMutations();
@@ -300,6 +300,7 @@ export const FileModal: React.FC<FileModalProps> = ({
           searchTerm={searchTerm}
           searchMatchField={searchMatchField}
           searchFieldValue={searchFieldValue}
+          searchMatchMethod={searchMatchMethod}
           lang={lang}
           t={t}
         />

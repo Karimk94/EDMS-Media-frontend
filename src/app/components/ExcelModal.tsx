@@ -54,7 +54,7 @@ const formatToApiDate = (date: Date | null): string | null => {
 export const ExcelModal: React.FC<ExcelModalProps> = ({
   doc, onClose, apiURL, onUpdateAbstractSuccess, isEditor, t, lang, theme,
   currentDocIndex, totalInGroup, isGrouped, onNavigateNext, onNavigatePrevious,
-  canNavigateNext, canNavigatePrevious, searchTerm, searchMatchField, searchFieldValue,
+  canNavigateNext, canNavigatePrevious, searchTerm, searchMatchField, searchFieldValue, searchMatchMethod,
 }) => {
   const focusTrapRef = useFocusTrap(onClose);
   const [isDetailsVisible, setIsDetailsVisible] = useState(true);
@@ -284,6 +284,7 @@ export const ExcelModal: React.FC<ExcelModalProps> = ({
           searchTerm={searchTerm}
           searchMatchField={searchMatchField}
           searchFieldValue={searchFieldValue}
+          searchMatchMethod={searchMatchMethod}
           lang={lang}
           t={t}
         />

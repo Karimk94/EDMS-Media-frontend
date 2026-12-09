@@ -45,7 +45,7 @@ export function FilterBar({
     const isRtl = lang === 'ar';
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
             <div />
 
             <div className="flex items-center gap-3 flex-wrap ml-auto">

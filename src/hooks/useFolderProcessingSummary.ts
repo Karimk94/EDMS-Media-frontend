@@ -23,7 +23,7 @@ interface UseFolderProcessingSummaryOptions {
     /** The folder currently open — used to scope invalidation to the right view. */
     currentFolderId: string | number | null;
     apiURL: string;
-    /** Callback fired when a folder completes processing (bump thumbnail key). */
+    /** Callback fired when a folder completes processing (refresh item thumbnails). */
     onFolderComplete?: () => void;
 }
 
@@ -36,12 +36,12 @@ interface UseFolderProcessingSummaryOptions {
  *    all folders are idle (no documents in the processing queue).
  *  - When a folder transitions from "processing" to "complete", it:
  *      1. Invalidates `['folders', currentFolderId]` (the grid).
- *      2. Invalidates `['folder_previews']`, `['review_statuses']`,
- *         `['folder_processing_status']`, `['processing_status']`.
+ *      2. Invalidates `['review_statuses']`, `['folder_processing_status']`,
+ *         `['processing_status']`.
  *      3. Calls the optional `onFolderComplete` callback (used to bump the
  *         thumbnailRefreshKey so cached thumbnails are re-requested).
  *  - Also triggers a mid-progress refresh every ~50 docs that complete,
- *    so the user sees incremental progress (thumbnails appearing) on bulk
+ *    so the user sees incremental progress (item thumbnails appearing) on bulk
  *    uploads rather than waiting for the entire folder to finish.
  */
 export function useFolderProcessingSummary({
@@ -120,7 +120,6 @@ export function useFolderProcessingSummary({
 
         if (anyJustCompleted || shouldIncrementalRefresh) {
             queryClient.invalidateQueries({ queryKey: ['folders', currentFolderId] });
-            queryClient.invalidateQueries({ queryKey: ['folder_previews'] });
             queryClient.invalidateQueries({ queryKey: ['review_statuses'] });
             queryClient.invalidateQueries({ queryKey: ['folder_processing_status'] });
             queryClient.invalidateQueries({ queryKey: ['processing_status'] });

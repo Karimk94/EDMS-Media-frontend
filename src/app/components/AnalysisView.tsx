@@ -5,6 +5,7 @@ import { LoadingButton } from './LoadingButton';
 import { PersonSelector } from './PersonSelector';
 import Image from 'next/image';
 import { withBasePath } from '../../lib/basePath';
+import { isEnglishPersonName } from '../../lib/personName';
 
 import { AnalysisViewProps } from '../../interfaces/PropsInterfaces';
 
@@ -47,6 +48,10 @@ export const AnalysisView: React.FC<AnalysisViewProps> = ({ result, docId, apiUR
       showToast(t('NameForFace'), 'warning');
       return;
     }
+    if (!isEnglishPersonName(name)) {
+      showToast(t('personNameEnglishLettersOnly') || 'Use English letters only, with spaces, apostrophes, hyphens, or periods as needed.', 'error');
+      return;
+    }
     setSavingFaceIndex(face.index);
     setSavingFaceIndex(face.index);
     try {
@@ -57,7 +62,11 @@ export const AnalysisView: React.FC<AnalysisViewProps> = ({ result, docId, apiUR
       });
       showToast(`${t('SuccessfullySaved')} "${name.trim()}" ${t('toTheKnownFacesDatabase')}`, 'success');
 
-      await addPerson({ name: name.trim(), lang: lang });
+      await addPerson({
+        name: name.trim(),
+        lang,
+        thumbnail_b64: face.thumbnail_b64 || undefined,
+      });
 
 
     } catch (error: any) {
@@ -136,11 +145,22 @@ export const AnalysisView: React.FC<AnalysisViewProps> = ({ result, docId, apiUR
                   apiURL={apiURL}
                   value={faceNames[face.index] || ''}
                   onChange={(name) => handleNameChange(face.index, name)}
+                  onSelect={(person) => {
+                    if (person?.FULL_NAME) handleNameChange(face.index, person.FULL_NAME);
+                  }}
                   lang={lang}
                   theme={theme}
                   onCreatePerson={async (name) => {
+                    if (!isEnglishPersonName(name)) {
+                      showToast(t('personNameEnglishLettersOnly') || 'Use English letters only, with spaces, apostrophes, hyphens, or periods as needed.', 'error');
+                      return;
+                    }
                     try {
-                      await addPerson({ name, lang });
+                      await addPerson({
+                        name,
+                        lang,
+                        thumbnail_b64: face.thumbnail_b64 || undefined,
+                      });
                       showToast(`"${name}" added to persons list`, 'success');
                     } catch (error: any) {
                       showToast(`${t('error')}: ${error.message}`, 'error');

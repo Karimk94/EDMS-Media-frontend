@@ -15,6 +15,7 @@ interface AddFaceParams {
 interface AddPersonParams {
     name: string;
     lang: string;
+    thumbnail_b64?: string;
 }
 
 interface UpdateAbstractParams {

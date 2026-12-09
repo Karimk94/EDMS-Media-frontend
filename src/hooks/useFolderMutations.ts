@@ -94,7 +94,6 @@ export function useMoveItemsMutation() {
             queryClient.invalidateQueries({ queryKey: ['folders'] });
             queryClient.invalidateQueries({ queryKey: ['folder-content-search'] });
             queryClient.invalidateQueries({ queryKey: ['move-modal-folders'] });
-            queryClient.invalidateQueries({ queryKey: ['folder_previews'] });
             queryClient.invalidateQueries({ queryKey: ['folder_processing_summary'] });
             queryClient.invalidateQueries({ queryKey: ['documents'] });
             queryClient.invalidateQueries({ queryKey: ['quota'] });

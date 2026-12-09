@@ -21,6 +21,22 @@ const ModalLoadingFallback = () => (
     </div>
 );
 
+const getSearchContextProps = (doc: Document) => {
+    const rawData = doc as Document & {
+        search_match_field?: string;
+        search_match_value?: string;
+        search_field_value?: string;
+        search_match_method?: 'semantic' | null;
+    };
+
+    return {
+        searchTerm: doc.searchMatchValue || rawData.search_match_value,
+        searchMatchField: doc.searchMatchField || rawData.search_match_field,
+        searchFieldValue: doc.searchFieldValue || rawData.search_field_value,
+        searchMatchMethod: doc.searchMatchMethod || rawData.search_match_method,
+    };
+};
+
 interface DocumentModalsProps {
     selectedDoc: Document | null;
     selectedVideo: Document | null;
@@ -59,14 +75,14 @@ export function DocumentModals({
 }: DocumentModalsProps) {
     return (
         <Suspense fallback={<ModalLoadingFallback />}>
-            {selectedDoc && <ImageModal doc={selectedDoc} onClose={onCloseDoc} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} />}
-            {selectedVideo && <VideoModal doc={selectedVideo} onClose={onCloseVideo} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} />}
-            {selectedPdf && <PdfModal doc={selectedPdf} onClose={onClosePdf} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} />}
-            {selectedFile && <FileModal doc={selectedFile} onClose={onCloseFile} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} />}
-            {selectedTxt && <TxtModal doc={selectedTxt} onClose={onCloseTxt} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} />}
-            {selectedExcel && <ExcelModal doc={selectedExcel} onClose={onCloseExcel} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} />}
-            {selectedPPT && <PowerPointModal doc={selectedPPT} onClose={onClosePPT} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} />}
-            {selectedWord && <WordModal doc={selectedWord} onClose={onCloseWord} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} />}
+            {selectedDoc && <ImageModal doc={selectedDoc} onClose={onCloseDoc} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} {...getSearchContextProps(selectedDoc)} />}
+            {selectedVideo && <VideoModal doc={selectedVideo} onClose={onCloseVideo} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} {...getSearchContextProps(selectedVideo)} />}
+            {selectedPdf && <PdfModal doc={selectedPdf} onClose={onClosePdf} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} {...getSearchContextProps(selectedPdf)} />}
+            {selectedFile && <FileModal doc={selectedFile} onClose={onCloseFile} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} {...getSearchContextProps(selectedFile)} />}
+            {selectedTxt && <TxtModal doc={selectedTxt} onClose={onCloseTxt} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} {...getSearchContextProps(selectedTxt)} />}
+            {selectedExcel && <ExcelModal doc={selectedExcel} onClose={onCloseExcel} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} {...getSearchContextProps(selectedExcel)} />}
+            {selectedPPT && <PowerPointModal doc={selectedPPT} onClose={onClosePPT} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} {...getSearchContextProps(selectedPPT)} />}
+            {selectedWord && <WordModal doc={selectedWord} onClose={onCloseWord} apiURL={apiURL} onUpdateAbstractSuccess={onUpdateSuccess} isEditor={isEditor} t={t} lang={lang} theme={theme} {...getSearchContextProps(selectedWord)} />}
         </Suspense>
     );
 }

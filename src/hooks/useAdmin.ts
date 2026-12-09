@@ -63,7 +63,6 @@ export interface LkpPersonsResponse {
 
 export interface CreateLkpPersonParams {
     name_english: string;
-    name_arabic?: string;
 }
 
 export interface UpdateLkpPersonParams {

@@ -1,4 +1,4 @@
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Document } from '../models/Document';
 import { PersonOption } from '../models/PersonOption';
 import { apiClient } from '../lib/apiClient';
@@ -57,6 +57,8 @@ export function useDocuments({
     reviewStatus,
     isEnabled = true
 }: UseDocumentsParams) {
+    const selectedPersonKey = JSON.stringify(selectedPerson);
+
     return useQuery({
         queryKey: [
             'documents',
@@ -66,7 +68,7 @@ export function useDocuments({
             searchTerm,
             dateFrom,
             dateTo,
-            JSON.stringify(selectedPerson), // Serialize for stable key
+            selectedPersonKey,
             personCondition,
             selectedTags,
             selectedYears,
@@ -170,7 +172,10 @@ export function useDocuments({
             };
         },
         enabled: isEnabled && (activeSection !== 'folders' || !!activeFolder),
-        placeholderData: keepPreviousData, // Keep data while fetching new page
+        placeholderData: (previousData, previousQuery) => {
+            if (previousQuery?.queryKey[7] !== selectedPersonKey) return undefined;
+            return previousData;
+        },
         staleTime: 1000 * 60, // 1 minute
     });
 }

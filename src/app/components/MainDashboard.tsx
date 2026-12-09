@@ -9,6 +9,7 @@ import { registerLocale } from 'react-datepicker';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useDocumentModals } from '../../hooks/useDocumentModals';
 import { useDocuments } from '../../hooks/useDocuments';
+import type { Person } from '../../hooks/usePersons';
 import { useProcessingStatus } from '../../hooks/useProcessingStatus';
 import { useReviewStatus } from '../../hooks/useReviewStatus';
 import { useClearCache, useProcessDocuments } from '../../hooks/useSystemOperations';
@@ -55,6 +56,19 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     const isSectionWritable = (section: ActiveSection) => writableSections.includes(section);
     const router = useRouter();
     const searchParams = useSearchParams();
+    const personEnglishFilter = searchParams.get('personEnglish')?.trim() || '';
+    const personArabicFilter = searchParams.get('personArabic')?.trim() || '';
+    const personFilterName = personEnglishFilter || personArabicFilter;
+    const initialPersonFilter = personFilterName
+        ? new PersonOption({
+            value: personFilterName,
+            label: personEnglishFilter && personArabicFilter
+                ? `${personEnglishFilter} - ${personArabicFilter}`
+                : personFilterName,
+            name_english: personEnglishFilter || undefined,
+            name_arabic: personArabicFilter || undefined,
+        })
+        : null;
 
     const [activeSection, setActiveSection] = useState<ActiveSection>(initialSection);
     const [activeFolder, setActiveFolder] = useState<'images' | 'videos' | 'files' | null>(null);
@@ -82,7 +96,9 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [dateFrom, setDateFrom] = useState<Date | null>(null);
     const [dateTo, setDateTo] = useState<Date | null>(null);
-    const [selectedPerson, setSelectedPerson] = useState<PersonOption[] | null>(null);
+    const [selectedPerson, setSelectedPerson] = useState<PersonOption[] | null>(
+        initialPersonFilter ? [initialPersonFilter] : null
+    );
     const [personCondition, setPersonCondition] = useState<'any' | 'all'>('any');
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
     const [selectedYears, setSelectedYears] = useState<number[]>([]);
@@ -270,6 +286,12 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         setSelectedTags([]); setSelectedYears([]); setFilterMediaType(null); setCurrentPage(1);
     };
 
+    const handleClearFolderSearchAndFilters = () => {
+        setSearchTerm('');
+        setPersonCondition('any');
+        handleClearFilters();
+    };
+
     const confirmClearCache = async () => {
         setIsClearCacheModalOpen(false);
         try {
@@ -329,6 +351,28 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         else if (section === 'folders') router.push('/folders');
     };
 
+    const handlePersonSelect = (person: Person) => {
+        const nameEnglish = person.name_english?.trim() || '';
+        const nameArabic = person.name_arabic?.trim() || '';
+        const personName = nameEnglish || nameArabic;
+        const selectedFilter = new PersonOption({
+            value: personName,
+            label: nameEnglish && nameArabic ? `${nameEnglish} - ${nameArabic}` : personName,
+            name_english: nameEnglish || undefined,
+            name_arabic: nameArabic || undefined,
+        });
+
+        setSearchTerm('');
+        handleClearFilters();
+        setSelectedPerson([selectedFilter]);
+        setActiveFolder(null);
+
+        const params = new URLSearchParams();
+        if (nameEnglish) params.set('personEnglish', nameEnglish);
+        if (nameArabic) params.set('personArabic', nameArabic);
+        router.push(`/people/${encodeURIComponent(personName)}?${params.toString()}`);
+    };
+
     const handleFolderClick = (folder: 'images' | 'videos' | 'files') => {
         setActiveFolder(folder); setCurrentPage(1);
     };
@@ -369,11 +413,18 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
             && Object.keys(reviewStatuses).length === 0 && !documentsError && !isReviewStatusError;
         if (isLoading || (isFetchingDocuments && (isSearching || isPageChanging)) || isWaitingForReviewStatus) {
             return (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-8">
-                    {Array.from({ length: 15 }).map((_, index) => (
-                        <DocumentItemSkeleton key={index} />
-                    ))}
-                </div>
+                <>
+                    {selectedPerson?.length ? (
+                        <div role="status" aria-live="polite" className="mb-4 flex justify-center">
+                            <Spinner size="sm" label={t('loading')} />
+                        </div>
+                    ) : null}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-8">
+                        {Array.from({ length: 15 }).map((_, index) => (
+                            <DocumentItemSkeleton key={index} />
+                        ))}
+                    </div>
+                </>
             );
         }
 
@@ -403,6 +454,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
                         processingDocs={processingDocs}
                         folderSearchTerm={searchTerm}
                         onFolderSearchChange={setSearchTerm}
+                        onClearSearchAndFilters={handleClearFolderSearchAndFilters}
                         onFolderSearchFetchingChange={setIsFolderSearchFetching}
                         selectedTags={selectedTags}
                         selectedYears={selectedYears}
@@ -499,6 +551,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
                             isSidebarOpen={isSidebarOpen}
                             activeSection={activeSection}
                             handleSectionChange={handleSectionChange}
+                            onPersonSelect={handlePersonSelect}
                             isShowingFullMemories={false}
                             t={t}
                             lang={lang}

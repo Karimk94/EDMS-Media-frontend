@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useAdmin } from '../../hooks/useAdmin';
 import { useDownload } from '../../hooks/useDownload';
-import { FolderItem, useFolderContents } from '../../hooks/useFolderContents';
+import { FolderItem, useFolderContentCount, useFolderContents } from '../../hooks/useFolderContents';
 import { useFolderContentSearch } from '../../hooks/useFolderContentSearch';
 import { useDeleteFolder, useMoveItemsMutation, useRenameFolder } from '../../hooks/useFolderMutations';
 import { useMoveModalFolders } from '../../hooks/useMoveModalFolders';
@@ -16,7 +16,6 @@ import { useToast } from '../context/ToastContext';
 import { LoadingButton } from './LoadingButton';
 import { Pagination } from './Pagination';
 import { Spinner } from './Spinner';
-import { FolderIcon } from './FolderIcon';
 import { ThumbnailImage } from './ThumbnailImage';
 import { useReviewStatus } from '../../hooks/useReviewStatus';
 import { useRerunAnalysis } from '../../hooks/useSystemOperations';
@@ -63,6 +62,7 @@ interface FoldersProps {
     /** Search bar props when managed externally (e.g. from FilterBar) */
     folderSearchTerm?: string;
     onFolderSearchChange?: (term: string) => void;
+    onClearSearchAndFilters?: () => void;
     onFolderSearchFetchingChange?: (fetching: boolean) => void;
     onSearchMetaChange?: (meta: { tokens: string[], required_concepts: string[] } | null) => void;
 
@@ -115,6 +115,7 @@ export const Folders: React.FC<FoldersProps> = ({
     processingDocs = [],
     folderSearchTerm,
     onFolderSearchChange,
+    onClearSearchAndFilters,
     onFolderSearchFetchingChange,
     onSearchMetaChange,
     selectedTags = [],
@@ -249,6 +250,16 @@ export const Folders: React.FC<FoldersProps> = ({
         apiURL,
         page: debouncedSearchTerm ? 1 : folderPage,
         pageSize: FOLDER_PAGE_SIZE,
+        reviewStatus: isEditor ? null : 'verified',
+    });
+    const {
+        data: folderContentCount,
+        isLoading: isFolderContentCountLoading,
+        isError: isFolderContentCountError,
+    } = useFolderContentCount({
+        parentId: currentFolderId,
+        apiURL,
+        isEnabled: currentFolderId !== null,
         reviewStatus: isEditor ? null : 'verified',
     });
 
@@ -516,9 +527,14 @@ export const Folders: React.FC<FoldersProps> = ({
             return header + row * 2 + 8;
         }
 
+        if (!isEditor && item.type === 'file' && item.parent_folder_id != null) {
+            return header + row + 8;
+        }
+
         let actions = 4; // share, rename, permissions, delete
         if (item.type === 'folder') actions += 5; // create subfolder + add folder tag + download as zip + select + move folder
         if (item.type !== 'folder') actions += 1; // download
+        if (item.type === 'file' && item.parent_folder_id != null) actions += 1;
         if (hasAdminAccess) actions += 1; // history
 
         return header + actions * row + 8;
@@ -592,6 +608,7 @@ export const Folders: React.FC<FoldersProps> = ({
     const containerRef = useRef<HTMLDivElement>(null);
     const gridAreaRef = useRef<HTMLDivElement>(null);
     const fileTileRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    const pendingDestinationSelectionRef = useRef<{ folderId: string; itemId: string } | null>(null);
     const suppressItemClickRef = useRef(false);
     const draggingIdsRef = useRef<Set<string>>(new Set());
 
@@ -701,6 +718,36 @@ export const Folders: React.FC<FoldersProps> = ({
         setLastClickedIndex(null);
         setFocusedItemIndex(null);
     }, [currentFolderId, debouncedSearchTerm]);
+
+    useEffect(() => {
+        const pendingSelection = pendingDestinationSelectionRef.current;
+        if (!pendingSelection) return;
+
+        if (String(currentFolderId) !== pendingSelection.folderId) {
+            pendingDestinationSelectionRef.current = null;
+            return;
+        }
+
+        if (searchTerm || debouncedSearchTerm || hasActiveFilters || filterBy !== 'none') return;
+
+        const itemIndex = filteredUserItems.findIndex(
+            (item) => String(item.id) === pendingSelection.itemId
+        );
+        if (itemIndex === -1) {
+            if (!isAnyFetching) pendingDestinationSelectionRef.current = null;
+            return;
+        }
+
+        const item = filteredUserItems[itemIndex];
+        pendingDestinationSelectionRef.current = null;
+        setIsSelectionMode(true);
+        setSelectedFileIds(new Set([item.id]));
+        setLastClickedIndex(itemIndex);
+        setFocusedItemIndex(itemIndex);
+        requestAnimationFrame(() => {
+            fileTileRefs.current[item.id]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        });
+    }, [currentFolderId, searchTerm, debouncedSearchTerm, hasActiveFilters, filterBy, filteredUserItems, isAnyFetching]);
 
     useEffect(() => {
         setHiddenItemIds(new Set());
@@ -972,6 +1019,10 @@ export const Folders: React.FC<FoldersProps> = ({
                     media_type: mediaType,
                     date: (folder as any).date || new Date().toISOString(),
                     thumbnail_url: folder.thumbnail_url || `cache/${folder.id}.jpg`,
+                    searchMatchField: folder.searchMatchField,
+                    searchMatchValue: folder.searchMatchValue,
+                    searchFieldValue: folder.searchFieldValue,
+                    searchMatchMethod: folder.searchMatchMethod,
                     is_original: isInsideOriginals || Boolean((folder as any).is_original)
                 });
                 onDocumentClick(doc);
@@ -1019,12 +1070,12 @@ export const Folders: React.FC<FoldersProps> = ({
         // matches are only shown on page 1), so the key must match.
         const folderQueryPage = debouncedSearchTerm ? 1 : folderPage;
         queryClient.refetchQueries({ queryKey: ['folders', currentFolderId, debouncedSearchTerm, folderQueryPage, FOLDER_PAGE_SIZE] });
+        queryClient.invalidateQueries({ queryKey: ['folder-content-count', currentFolderId] });
         queryClient.invalidateQueries({ queryKey: ['folder-content-search'] });
         queryClient.invalidateQueries({ queryKey: ['documents'] });
-        // Also refresh review statuses, folder previews, and processing-related caches
-        // so that newly processed items show their AI labels and thumbnails.
+        // Also refresh review statuses and processing-related caches so newly
+        // processed items show their AI labels and thumbnails.
         queryClient.invalidateQueries({ queryKey: ['review_statuses'] });
-        queryClient.invalidateQueries({ queryKey: ['folder_previews'] });
         queryClient.invalidateQueries({ queryKey: ['folder_processing_status'] });
         queryClient.invalidateQueries({ queryKey: ['folder_processing_summary'] });
         queryClient.invalidateQueries({ queryKey: ['processing_status'] });
@@ -1805,7 +1856,7 @@ export const Folders: React.FC<FoldersProps> = ({
 
     const handleRightClick = (e: React.MouseEvent, item: FolderItem) => {
         e.preventDefault();
-        if (!isEditor) return;
+        if (!isEditor && !(item.type === 'file' && item.parent_folder_id != null)) return;
         if (item.is_standard) return;
 
         const position = getSafeContextMenuPosition(e.clientX, e.clientY, item);
@@ -1860,6 +1911,30 @@ export const Folders: React.FC<FoldersProps> = ({
         return t('home') || 'Home';
     };
 
+    const handleFindDestinationFolder = (item: FolderItem) => {
+        if (item.parent_folder_id == null) return;
+
+        const destinationId = String(item.parent_folder_id);
+        pendingDestinationSelectionRef.current = {
+            folderId: destinationId,
+            itemId: String(item.id),
+        };
+        const destinationName = item.parent_folder_name || destinationId;
+        const destinationBreadcrumbs = [
+            { id: null, name: t('home') || 'Home' },
+            { id: destinationId, name: destinationName },
+        ];
+
+        onClearSearchAndFilters?.();
+        setSearchTerm('');
+        setDebouncedSearchTerm('');
+        setFilterBy('none');
+        setCurrentFolderId(destinationId);
+        setBreadcrumbs(destinationBreadcrumbs);
+        setIsNavigating(true);
+        updateUrlShallow(destinationId, destinationBreadcrumbs);
+    };
+
     const handleContextMenuAction = async (action: string) => {
         if (action === 'upload' && !contextMenu.item) {
             setContextMenu({ ...contextMenu, visible: false });
@@ -1883,6 +1958,11 @@ export const Folders: React.FC<FoldersProps> = ({
         const targetItem = contextMenu.item;
 
         setContextMenu({ ...contextMenu, visible: false });
+
+        if (action === 'findDestinationFolder' && targetItem.type === 'file') {
+            handleFindDestinationFolder(targetItem);
+            return;
+        }
 
         if (action === 'select' && !targetItem.is_standard) {
             setIsSelectionMode(true);
@@ -2262,8 +2342,8 @@ export const Folders: React.FC<FoldersProps> = ({
                         <div className="h-full bg-blue-600 dark:bg-blue-400 w-1/3 animate-indeterminate" />
                     </div>
                 )}
-                <div className="flex items-center justify-between px-6 py-4">
-                    <div className="flex items-center space-x-2 overflow-x-auto no-scrollbar flex-grow">
+                <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6 sm:py-4">
+                    <div className="flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
                         {breadcrumbs.length > 1 && (
                             <button
                                 onClick={() => handleBreadcrumbClick(breadcrumbs.length - 2)}
@@ -2277,7 +2357,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                 <span>{t('back') || 'Back'}</span>
                             </button>
                         )}
-                        <nav className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                        <nav className="flex min-w-0 flex-1 items-center space-x-2 overflow-x-auto no-scrollbar text-sm text-gray-600 dark:text-gray-300 whitespace-nowrap">
                             {breadcrumbs.map((crumb, index) => (
                                 <div key={index} className="flex items-center whitespace-nowrap">
                                     {index > 0 && <span className="mx-2 text-gray-400">/</span>}
@@ -2330,7 +2410,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                 </div>
                             ))}
                         </nav>
-                        <div className="flex items-center gap-2 shrink-0 ml-3">
+                        <div className="ml-auto flex shrink-0 items-center gap-2">
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-200/80 dark:bg-gray-700/80 text-gray-700 dark:text-gray-300">
                                 {totalItemsCount} {totalItemsCount === 1 ? (t('itemWord') || 'item') : (t('itemsWord') || 'items')}
                             </span>
@@ -2343,7 +2423,7 @@ export const Folders: React.FC<FoldersProps> = ({
                         </div>
                     </div>
 
-                    <div className="flex items-center space-x-3 ml-4">
+                    <div className="flex w-full flex-wrap items-center justify-end gap-2">
                         <button
                             onClick={() => refreshCurrentView()}
                             disabled={isRefreshing || isFetching}
@@ -2356,7 +2436,7 @@ export const Folders: React.FC<FoldersProps> = ({
                             <Image src={withBasePath('/icons/refresh.svg')} alt="" width={20} height={20} className={`${isRefreshing || isFetching ? 'animate-spin' : ''} dark:invert`} />
                         </button>
 
-                        <div className="flex items-center mx-2 gap-2">
+                        <div className="flex shrink-0 items-center gap-2">
                             <span className="text-sm text-gray-500 dark:text-gray-400">{t('groupBy') || 'Group By:'}</span>
                             <div className="relative inline-flex items-center">
                                 <select
@@ -2378,7 +2458,7 @@ export const Folders: React.FC<FoldersProps> = ({
                             </div>
                         </div>
 
-                        <div className="flex items-center mx-2 gap-2">
+                        <div className="flex shrink-0 items-center gap-2">
                             <span className="text-sm text-gray-500 dark:text-gray-400">{t('filterBy') || 'Filter By:'}</span>
                             <div className="relative inline-flex items-center">
                                 <select
@@ -2402,7 +2482,7 @@ export const Folders: React.FC<FoldersProps> = ({
                             </div>
                         </div>
 
-                        <div className="flex bg-gray-200 dark:bg-gray-700 rounded-lg p-1 mx-2">
+                        <div className="flex shrink-0 bg-gray-200 dark:bg-gray-700 rounded-lg p-1">
                             <button
                                 onClick={() => handleToggleViewMode('grid')}
                                 disabled={isUpdatingViewMode}
@@ -2432,7 +2512,7 @@ export const Folders: React.FC<FoldersProps> = ({
                         {isEditor && (
                             <button
                                 onClick={toggleSelectionMode}
-                                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition shadow-sm text-sm font-medium ${isSelectionMode ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600'}`}
+                                className={`flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2 rounded-lg transition shadow-sm text-sm font-medium ${isSelectionMode ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600'}`}
                             >
                                 <Image src={withBasePath('/icons/select.svg')} alt="" width={20} height={20} className="dark:invert" />
                                 {isSelectionMode ? (t('doneSelecting') || 'Done') : (t('select') || 'Select')}
@@ -2441,7 +2521,7 @@ export const Folders: React.FC<FoldersProps> = ({
 
                         {isEditor && (<button
                             onClick={() => onUploadClick(currentFolderId !== null ? String(currentFolderId) : null, getCurrentFolderName())}
-                            className="flex items-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition shadow-sm text-sm font-medium"
+                            className="flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition shadow-sm text-sm font-medium"
                         >
                             <Image src={withBasePath('/upload.svg')} alt="" width={20} height={20} className="invert dark:invert-0" />
                             {t('upload')}
@@ -2451,7 +2531,7 @@ export const Folders: React.FC<FoldersProps> = ({
                         {isEditor && onDualUploadClick && (
                             <button
                                 onClick={() => onDualUploadClick(currentFolderId !== null ? String(currentFolderId) : null, getCurrentFolderName())}
-                                className="flex items-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition shadow-sm text-sm font-medium"
+                                className="flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition shadow-sm text-sm font-medium"
                                 title={t('dualUploadHint') || 'Upload edited photos paired with their original RAW/master files'}
                             >
                                 <svg className="w-5 h-5 text-indigo-600 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -2463,7 +2543,7 @@ export const Folders: React.FC<FoldersProps> = ({
                         )}
 
                         {isEditor && (
-                            <button onClick={() => setShowCreateModal(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-md text-sm font-medium">
+                            <button onClick={() => setShowCreateModal(true)} className="flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-md text-sm font-medium">
                                 <Image src={withBasePath('/icons/plus.svg')} alt="" width={20} height={20} className="dark:invert" />
                                 {t('createFolder')}
                             </button>
@@ -2472,15 +2552,15 @@ export const Folders: React.FC<FoldersProps> = ({
                 </div>
 
                 {isSelectionMode && isEditor && selectedItemCount > 1 && (
-                    <div className="absolute inset-0 z-10 flex items-center justify-between px-6 bg-blue-50 dark:bg-blue-950/90 border-b border-blue-200 dark:border-blue-800">
+                    <div className="absolute inset-0 z-10 flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6 bg-blue-50 dark:bg-blue-950/90 border-b border-blue-200 dark:border-blue-800">
                         <span className="text-sm font-medium text-blue-900 dark:text-blue-200">
                             {(t('selectedFilesCount') || `${selectedItemCount} item(s) selected`).replace('{count}', String(selectedItemCount))}
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <button
                                 onClick={handleBatchDownload}
                                 disabled={isBatchMoving || isBatchDeleting || isBatchDownloading || selectedFileCount === 0}
-                                className="px-3 py-1.5 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 flex items-center gap-1"
+                                className="flex items-center gap-1 whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-60"
                             >
                                 {isBatchDownloading ? (
                                     <>
@@ -2497,7 +2577,7 @@ export const Folders: React.FC<FoldersProps> = ({
                             <button
                                 onClick={() => openMoveModal(Array.from(selectedFileIds))}
                                 disabled={isBatchMoving || isBatchDeleting || isBatchDownloading || selectedMovableCount === 0}
-                                className="px-3 py-1.5 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
+                                className="whitespace-nowrap rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-60"
                             >
                                 {isBatchMoving ? (t('moving')) : (t('move') || 'Move')}
                             </button>
@@ -2506,21 +2586,21 @@ export const Folders: React.FC<FoldersProps> = ({
                                 isLoading={isBatchDeleting}
                                 loadingText={t('deleting') || 'Deleting...'}
                                 disabled={isBatchMoving || isBatchDownloading || selectedItemCount === 0}
-                                className="px-3 py-1.5 text-sm rounded-md bg-red-600 text-white hover:bg-red-700 disabled:opacity-60"
+                                className="whitespace-nowrap rounded-md bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700 disabled:opacity-60"
                             >
                                 {t('delete') || 'Delete'}
                             </LoadingButton>
                             <button
                                 onClick={clearSelection}
                                 disabled={isBatchMoving || isBatchDeleting || isBatchDownloading}
-                                className="px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-60"
+                                className="whitespace-nowrap rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-60 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
                             >
                                 {t('clear') || 'Clear'}
                             </button>
                             <button
                                 onClick={toggleSelectionMode}
                                 disabled={isBatchMoving || isBatchDeleting || isBatchDownloading}
-                                className="px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-60"
+                                className="whitespace-nowrap rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-60 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
                             >
                                 {t('doneSelecting') || 'Done'}
                             </button>
@@ -2663,7 +2743,7 @@ export const Folders: React.FC<FoldersProps> = ({
                                                                         </label>
                                                                     )}
                                                                     <div className="mb-2 transform group-hover:scale-105 transition-transform duration-200 text-gray-400 group-hover:text-blue-500 relative">
-                                                                        <FolderIcon item={item} apiURL={apiURL} isStandard={false} renderDefaultIcon={renderIcon} thumbnailRefreshKey={thumbnailRefreshKey} />
+                                                                        {renderIcon(item)}
                                                                         {(() => {
                                                                             if (isOriginalsItem(item)) return null;
                                                                             const ps = folderProcessingSummaries[String(item.id)];
@@ -2933,6 +3013,17 @@ export const Folders: React.FC<FoldersProps> = ({
                                         </div>
                                     )
                                 )}
+                                {currentFolderId !== null && (
+                                    <div className="mt-6 border-t border-gray-200 dark:border-gray-700 pt-3 text-center text-sm text-gray-500 dark:text-gray-400">
+                                        {isFolderContentCountLoading ? (
+                                            <Spinner size="xs" />
+                                        ) : isFolderContentCountError ? (
+                                            t('errorLoading') || 'Unable to load count'
+                                        ) : (
+                                            <>{folderContentCount ?? 0} {folderContentCount === 1 ? (t('file') || 'file') : (t('files') || 'files')}</>
+                                        )}
+                                    </div>
+                                )}
                             </div>
 
                         </div>
@@ -3139,6 +3230,19 @@ export const Folders: React.FC<FoldersProps> = ({
 
                     {contextMenu.item && (
                         <>
+                            {contextMenu.item.type === 'file' && contextMenu.item.parent_folder_id != null && (
+                                <button
+                                    onClick={() => handleContextMenuAction('findDestinationFolder')}
+                                    className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center gap-2"
+                                >
+                                    <svg className="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                        <path d="M12 11v6m-3-3h6" />
+                                    </svg>
+                                    {t('findDestinationFolder') || 'Find destination folder'}
+                                </button>
+                            )}
+
                             {isEditor && !contextMenu.item.is_standard && (
                                 <button
                                     onClick={() => handleContextMenuAction(selectedFileIds.has(contextMenu.item!.id) ? 'deselect' : 'select')}
