@@ -8,13 +8,19 @@ import { useCallback, useEffect, useRef } from 'react';
  *
  * Usage: <div ref={useFocusTrap(onClose)}> ... </div>
  */
-export function useFocusTrap(onClose: () => void) {
+export function useFocusTrap(onClose: () => void, onEscape?: () => void) {
     const ref = useRef<HTMLDivElement>(null);
 
     const handleKeyDown = useCallback(
         (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
-                onClose();
+                e.preventDefault();
+                e.stopPropagation();
+                if (onEscape) {
+                    onEscape();
+                } else {
+                    onClose();
+                }
                 return;
             }
 
@@ -45,7 +51,7 @@ export function useFocusTrap(onClose: () => void) {
                 }
             }
         },
-        [onClose]
+        [onClose, onEscape]
     );
 
     useEffect(() => {
