@@ -92,6 +92,13 @@ This frontend never talks to the database or the DMS directly. Instead it routes
 
 ## Features
 
+The Admin People tab can reset face embeddings for a person's current English name.
+This removes matching vectors through the EDMS API and face-recognition service,
+without deleting the person, thumbnail, or existing picture tags. Re-enrol the
+face for future recognition; vectors under older or differently spelled names
+are not removed. Deploy the updated EDMS API and face-recognition service with
+the frontend.
+
 ### Browsing & Navigation
 - **Recently Added** grid (`/`) — paginated, sorted by date descending.
 - **Favorites** view (`/favorites`) — per-user favourited documents.

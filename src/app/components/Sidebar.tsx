@@ -1,7 +1,6 @@
 "use client";
 
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { SidebarProps } from '../../interfaces/PropsInterfaces';
 import { AdminSidebarItem } from './AdminSidebarItem';
@@ -67,7 +66,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   lang,
   hiddenSections = [],
 }) => {
-  const router = useRouter();
   const getIsActive = (section: 'recent' | 'favorites' | 'folders') => {
     return section === activeSection;
   };
@@ -144,11 +142,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <NavLink
             icon={withBasePath('/icons/users-plus.svg')}
             label={t('people') || 'People'}
-            isActive={isPeopleExpanded}
+            isActive={isPeopleExpanded || activeSection === 'people'}
             isSidebarOpen={isSidebarOpen}
             onClick={() => {
               hidePeopleDropdown();
-              router.push('/people');
+              handleSectionChange('people');
             }}
             lang={lang}
             ariaExpanded={isPeopleExpanded}

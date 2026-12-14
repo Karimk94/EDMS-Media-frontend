@@ -49,6 +49,8 @@ export default function PeopleTab() {
         isUpdatingLkpPerson,
         deleteLkpPerson,
         isDeletingLkpPerson,
+        resetPersonEmbeddings,
+        isResettingPersonEmbeddings,
         uploadPersonThumbnail,
         isUploadingPersonThumbnail,
         deletePersonThumbnail,
@@ -70,6 +72,7 @@ export default function PeopleTab() {
     const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<LkpPerson | null>(null);
+    const [resetTarget, setResetTarget] = useState<LkpPerson | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const isSubmitting =
@@ -134,7 +137,7 @@ export default function PeopleTab() {
 
     // Close open dialogs on Escape unless a mutation is currently in flight
     useEffect(() => {
-        if (!modalState && !deleteTarget) return;
+        if (!modalState && !deleteTarget && !resetTarget) return;
 
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key !== "Escape") return;
@@ -142,12 +145,14 @@ export default function PeopleTab() {
                 closeFormModal();
             } else if (deleteTarget && !isDeletingLkpPerson) {
                 setDeleteTarget(null);
+            } else if (resetTarget && !isResettingPersonEmbeddings) {
+                setResetTarget(null);
             }
         };
 
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [modalState, deleteTarget, isSubmitting, isDeletingLkpPerson, closeFormModal]);
+    }, [modalState, deleteTarget, resetTarget, isSubmitting, isDeletingLkpPerson, isResettingPersonEmbeddings, closeFormModal]);
 
     const openAddModal = () => {
         resetModalFields();
@@ -284,6 +289,25 @@ export default function PeopleTab() {
             setDeleteTarget(null);
         } catch (err: any) {
             showToast(err?.message || "Failed to delete person", "error");
+        }
+    };
+
+    const handleConfirmReset = async () => {
+        if (!resetTarget) return;
+        try {
+            const result = await resetPersonEmbeddings({
+                systemId: resetTarget.system_id,
+                nameEnglish: resetTarget.name_english,
+            });
+            const message = result.deleted_count === null
+                ? t("resetEmbeddingsCountUnavailable")
+                : result.deleted_count === 0
+                    ? t("resetEmbeddingsNoneFound")
+                    : t("resetEmbeddingsSuccess");
+            showToast(message, result.deleted_count === null || result.deleted_count === 0 ? "warning" : "success");
+            setResetTarget(null);
+        } catch (error: unknown) {
+            showToast(error instanceof Error ? error.message : t("resetEmbeddingsFailed"), "error");
         }
     };
 
@@ -424,7 +448,7 @@ export default function PeopleTab() {
                                 <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                     {formatDate(person.last_update)}
                                 </td>
-                                <td className="px-6 py-3 whitespace-nowrap text-right text-sm font-medium space-x-3">
+                                <td onDoubleClick={(event) => event.stopPropagation()} className="px-6 py-3 whitespace-nowrap text-right text-sm font-medium space-x-3">
                                     <button
                                         type="button"
                                         onClick={() => viewPersonDocuments(person)}
@@ -438,6 +462,14 @@ export default function PeopleTab() {
                                         className="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
                                     >
                                         {t("edit") || "Edit"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setResetTarget(person)}
+                                        disabled={!person.name_english}
+                                        className="text-amber-600 hover:text-amber-900 dark:text-amber-400 dark:hover:text-amber-300 disabled:opacity-50"
+                                    >
+                                        {t("resetEmbeddings")}
                                     </button>
                                     <button
                                         type="button"
@@ -717,6 +749,41 @@ export default function PeopleTab() {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {resetTarget && (
+                <div
+                    className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="reset-embeddings-title"
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget && !isResettingPersonEmbeddings) setResetTarget(null);
+                    }}
+                >
+                    <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full shadow-xl border border-gray-200 dark:border-gray-700">
+                        <h3 id="reset-embeddings-title" className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+                            {t("resetEmbeddings")}
+                        </h3>
+                        <p className="text-gray-600 dark:text-gray-300 text-sm mb-3">
+                            {t("resetEmbeddingsConfirm")}
+                        </p>
+                        <p className="font-medium text-gray-900 dark:text-white mb-3" dir="auto">{resetTarget.name_english}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-6">
+                            {t("resetEmbeddingsNote")}
+                        </p>
+                        <div className="flex justify-end gap-3">
+                            <button type="button" onClick={() => setResetTarget(null)} disabled={isResettingPersonEmbeddings}
+                                className="px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white disabled:opacity-50">
+                                {t("cancel")}
+                            </button>
+                            <button type="button" onClick={handleConfirmReset} disabled={isResettingPersonEmbeddings}
+                                className="px-4 py-2 text-sm bg-red-600 text-white rounded hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed">
+                                {isResettingPersonEmbeddings ? t("resettingEmbeddings") : t("resetEmbeddings")}
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

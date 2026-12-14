@@ -11,7 +11,7 @@ export default async function PersonDocumentsPage({
 
     return (
         <Suspense fallback={<PageSpinner />}>
-            <MainDashboard key={personName} initialSection="recent" />
+            <MainDashboard key={personName} initialSection="people" />
         </Suspense>
     );
 }

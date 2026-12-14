@@ -203,7 +203,7 @@ export const apiClient = {
         }, 'GET');
     },
 
-    async post<T = any>(url: string, body?: any, options?: RequestInit): Promise<T> {
+    async post<T = any>(url: string, body?: any, options?: RequestInit, maxRetries?: number): Promise<T> {
         const resolvedUrl = withBasePath(url);
         return fetchWithRetry(async () => {
             const isFormData = body instanceof FormData;
@@ -217,7 +217,7 @@ export const apiClient = {
                 body: isFormData ? body : (body ? JSON.stringify(body) : undefined),
             });
             return handleResponse(response);
-        }, 'POST');
+        }, 'POST', maxRetries);
     },
 
     async put<T = any>(url: string, body?: any, options?: RequestInit): Promise<T> {

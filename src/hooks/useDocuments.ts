@@ -3,7 +3,7 @@ import { Document } from '../models/Document';
 import { PersonOption } from '../models/PersonOption';
 import { apiClient } from '../lib/apiClient';
 
-type ActiveSection = 'recent' | 'favorites' | 'folders' | 'profilesearch';
+type ActiveSection = 'recent' | 'favorites' | 'folders' | 'people' | 'profilesearch';
 
 interface UseDocumentsParams {
     activeSection: ActiveSection;
@@ -135,6 +135,7 @@ export function useDocuments({
 
             switch (activeSection) {
                 case 'recent':
+                case 'people':
                     endpoint = '/api/documents';
                     params.append('sort', 'date_desc');
                     break;

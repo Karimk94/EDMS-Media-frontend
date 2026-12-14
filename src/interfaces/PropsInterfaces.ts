@@ -386,14 +386,14 @@ export interface HeaderProps {
     isEditor: boolean;
     isSidebarOpen: boolean;
     toggleSidebar: () => void;
-    activeSection?: 'recent' | 'favorites' | 'folders';
+    activeSection?: 'recent' | 'favorites' | 'folders' | 'people';
     isLoading?: boolean;
 }
 
 export interface SidebarProps {
     isSidebarOpen: boolean;
-    activeSection: 'recent' | 'favorites' | 'folders';
-    handleSectionChange: (section: 'recent' | 'favorites' | 'folders') => void;
+    activeSection: 'recent' | 'favorites' | 'folders' | 'people';
+    handleSectionChange: (section: 'recent' | 'favorites' | 'folders' | 'people') => void;
     onPersonSelect: (person: Person) => void;
     isShowingFullMemories: boolean;
     t: Function;

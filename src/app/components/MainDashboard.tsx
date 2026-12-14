@@ -25,6 +25,7 @@ import { FilterBar } from './FilterBar';
 import { Folders } from './Folders';
 import { Header } from './Header';
 import { Pagination } from './Pagination';
+import { PeopleBrowser } from './PeopleBrowser';
 import { Sidebar } from './Sidebar';
 import { SidebarSkeleton } from './SidebarSkeleton';
 import { Spinner, PageSpinner } from './Spinner';
@@ -36,7 +37,7 @@ const FolderUploadModal = React.lazy(() => import('./FolderUploadModal').then(m 
 const DualUploadModal = React.lazy(() => import('./DualUploadModal').then(m => ({ default: m.DualUploadModal })));
 const ClearCacheModal = React.lazy(() => import('./ClearCacheModal').then(m => ({ default: m.ClearCacheModal })));
 
-type ActiveSection = 'recent' | 'favorites' | 'folders';
+type ActiveSection = 'recent' | 'favorites' | 'folders' | 'people';
 
 registerLocale('en-GB', enGB);
 
@@ -49,11 +50,12 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     const { user, logout, isAuthenticated, isLoading: isLoadingUser, currentLang, currentTheme, allowedSections, writableSections } = useUser();
 
     // Compute hidden sections from allowed sections
-    const allSections: ActiveSection[] = ['recent', 'favorites', 'folders'];
+    const allSections = ['recent', 'favorites', 'folders'] as const;
     const hiddenSections = allSections.filter(s => !allowedSections.includes(s));
 
     // Determine if current section is writable
-    const isSectionWritable = (section: ActiveSection) => writableSections.includes(section);
+    const isSectionWritable = (section: ActiveSection) =>
+        section !== 'people' && writableSections.includes(section);
     const router = useRouter();
     const searchParams = useSearchParams();
     const personEnglishFilter = searchParams.get('personEnglish')?.trim() || '';
@@ -80,7 +82,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
 
     // Route guard
     useEffect(() => {
-        if (user && !isLoadingUser && !allowedSections.includes(initialSection)) {
+        if (user && !isLoadingUser && initialSection !== 'people' && !allowedSections.includes(initialSection)) {
             const sectionRoutes: Record<string, string> = {
                 recent: '/',
                 favorites: '/favorites',
@@ -99,6 +101,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     const [selectedPerson, setSelectedPerson] = useState<PersonOption[] | null>(
         initialPersonFilter ? [initialPersonFilter] : null
     );
+    const isPeopleDirectory = activeSection === 'people' && !selectedPerson?.length;
     const [personCondition, setPersonCondition] = useState<'any' | 'all'>('any');
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
     const [selectedYears, setSelectedYears] = useState<number[]>([]);
@@ -156,7 +159,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         dateFrom, dateTo, selectedPerson, personCondition,
         selectedTags, selectedYears, filterMediaType, lang,
         reviewStatus: mustFilterCompleted ? 'verified' : null,
-        isEnabled: !!user
+        isEnabled: !!user && !isPeopleDirectory
     });
 
     const documents = documentsData?.documents || [];
@@ -337,6 +340,11 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     };
 
     const handleSectionChange = (section: ActiveSection) => {
+        if (section === 'people') {
+            router.push('/people');
+            return;
+        }
+
         if (section === activeSection) {
             queryClient.invalidateQueries({ queryKey: ['documents'] });
             if (section === 'folders') {
@@ -405,6 +413,19 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     // --- Render ---
     const renderContent = () => {
         if (!isClient) return <div className="min-h-screen bg-gray-50 dark:bg-gray-900" />;
+
+        if (isPeopleDirectory) {
+            return (
+                <div className="h-[calc(100vh-9rem)] min-h-[420px]">
+                    <PeopleBrowser
+                        variant="grid"
+                        lang={lang}
+                        t={t}
+                        onPersonSelect={handlePersonSelect}
+                    />
+                </div>
+            );
+        }
 
         // Show skeleton loader during initial load, or during search/page change when fetching.
         // For viewers (or read-only sections), also wait for review statuses to load so
@@ -561,23 +582,25 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
 
                     <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-[#1f1f1f] text-gray-900 dark:text-gray-100 p-4 sm:p-6 lg:p-8 min-w-0 relative">
                         
-                        <FilterBar
-                            apiURL={API_PROXY_URL}
-                            selectedTags={selectedTags} setSelectedTags={setSelectedTags}
-                            selectedYears={selectedYears} setSelectedYears={setSelectedYears}
-                            dateFrom={dateFrom} setDateFrom={setDateFrom}
-                            dateTo={dateTo} setDateTo={setDateTo}
-                            selectedPerson={selectedPerson} setSelectedPerson={setSelectedPerson}
-                            personCondition={personCondition} setPersonCondition={setPersonCondition}
-                            filterMediaType={filterMediaType} setFilterMediaType={setFilterMediaType}
-                            hasActiveFilters={hasActiveFilters} onClearFilters={handleClearFilters}
-                            onPageReset={() => setCurrentPage(1)}
-                            t={t} lang={lang} theme={theme}
-                        />
+                        {!isPeopleDirectory && (
+                            <FilterBar
+                                apiURL={API_PROXY_URL}
+                                selectedTags={selectedTags} setSelectedTags={setSelectedTags}
+                                selectedYears={selectedYears} setSelectedYears={setSelectedYears}
+                                dateFrom={dateFrom} setDateFrom={setDateFrom}
+                                dateTo={dateTo} setDateTo={setDateTo}
+                                selectedPerson={selectedPerson} setSelectedPerson={setSelectedPerson}
+                                personCondition={personCondition} setPersonCondition={setPersonCondition}
+                                filterMediaType={filterMediaType} setFilterMediaType={setFilterMediaType}
+                                hasActiveFilters={hasActiveFilters} onClearFilters={handleClearFilters}
+                                onPageReset={() => setCurrentPage(1)}
+                                t={t} lang={lang} theme={theme}
+                            />
+                        )}
 
                         {renderContent()}
 
-                        {((activeSection !== 'folders') || activeFolder) && !isLoading && totalPages > 1 && (
+                        {!isPeopleDirectory && ((activeSection !== 'folders') || activeFolder) && !isLoading && totalPages > 1 && (
                             <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} t={t} />
                         )}
                     </main>

@@ -244,7 +244,7 @@ async function proxyHandler(req: NextRequest): Promise<NextResponse> {
       }
 
       // Network error — retry if allowed
-      if (canRetryRequest(req.method, error) && attempt < MAX_PROXY_RETRIES) {
+      if (!/^\/admin\/persons\/\d+\/reset-embeddings$/.test(path) && canRetryRequest(req.method, error) && attempt < MAX_PROXY_RETRIES) {
         const delay = PROXY_RETRY_BASE_DELAY_MS * Math.pow(2, attempt);
         console.warn(`[Proxy] ${req.method} ${path} network error, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_PROXY_RETRIES}):`, error);
         await new Promise(resolve => setTimeout(resolve, delay));

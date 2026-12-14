@@ -679,6 +679,17 @@ export function useAdmin() {
         onSuccess: invalidatePersonQueries,
     });
 
+    const resetPersonEmbeddingsMutation = useMutation({
+        mutationFn: async ({ systemId, nameEnglish }: { systemId: number; nameEnglish: string }) => {
+            return apiClient.post<{ deleted_count: number | null }>(
+                `/api/admin/persons/${systemId}/reset-embeddings`,
+                { name_english: nameEnglish },
+                undefined,
+                0
+            );
+        },
+    });
+
     const uploadPersonThumbnailMutation = useMutation({
         mutationFn: async ({ systemId, file }: { systemId: number; file: File }) => {
             const formData = new FormData();
@@ -747,6 +758,8 @@ export function useAdmin() {
         isUpdatingLkpPerson: updateLkpPersonMutation.isPending,
         deleteLkpPerson: deleteLkpPersonMutation.mutateAsync,
         isDeletingLkpPerson: deleteLkpPersonMutation.isPending,
+        resetPersonEmbeddings: resetPersonEmbeddingsMutation.mutateAsync,
+        isResettingPersonEmbeddings: resetPersonEmbeddingsMutation.isPending,
         uploadPersonThumbnail: uploadPersonThumbnailMutation.mutateAsync,
         isUploadingPersonThumbnail: uploadPersonThumbnailMutation.isPending,
         deletePersonThumbnail: deletePersonThumbnailMutation.mutateAsync,
