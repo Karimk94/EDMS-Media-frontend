@@ -140,7 +140,7 @@ function LoginForm() {
           <div className="flex justify-center mb-2">
             <Image src={withBasePath('/logo.png')} alt="Company Logo" width={140} height={56} className="h-14 w-auto object-contain" priority />
           </div>
-          <h1 className="text-2xl font-bold text-center">Smart <span className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">EDMS Media</span> {t('login')}</h1>
+          <h1 className="text-2xl font-bold text-center"><span className="bg-gradient-to-r from-sky-800 to-blue-600 dark:from-white dark:to-sky-300 bg-clip-text text-transparent">Smart</span>{' '}<span className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">EDMS Media</span> {t('login')}</h1>
 
           {/* SSO / IAM Login */}
           <div className="space-y-3 pt-2">

@@ -60,7 +60,8 @@ export const Header: React.FC<HeaderProps> = ({
             <h1
               className={`text-xl font-bold text-gray-900 dark:text-white ${logoMargin} cursor-pointer`}
             >
-              Smart <span className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">EDMS Media</span>
+              <span className="bg-gradient-to-r from-sky-800 to-blue-600 dark:from-white dark:to-sky-300 bg-clip-text text-transparent">Smart</span>{' '}
+              <span className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">EDMS Media</span>
             </h1>
           </a>
           <button
