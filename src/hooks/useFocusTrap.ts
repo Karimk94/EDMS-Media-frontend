@@ -10,16 +10,23 @@ import { useCallback, useEffect, useRef } from 'react';
  */
 export function useFocusTrap(onClose: () => void, onEscape?: () => void) {
     const ref = useRef<HTMLDivElement>(null);
+    const onCloseRef = useRef(onClose);
+    const onEscapeRef = useRef(onEscape);
+
+    useEffect(() => {
+        onCloseRef.current = onClose;
+        onEscapeRef.current = onEscape;
+    }, [onClose, onEscape]);
 
     const handleKeyDown = useCallback(
         (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 e.preventDefault();
                 e.stopPropagation();
-                if (onEscape) {
-                    onEscape();
+                if (onEscapeRef.current) {
+                    onEscapeRef.current();
                 } else {
-                    onClose();
+                    onCloseRef.current();
                 }
                 return;
             }
@@ -51,7 +58,7 @@ export function useFocusTrap(onClose: () => void, onEscape?: () => void) {
                 }
             }
         },
-        [onClose, onEscape]
+        []
     );
 
     useEffect(() => {
@@ -62,13 +69,20 @@ export function useFocusTrap(onClose: () => void, onEscape?: () => void) {
         const focusable = container.querySelectorAll<HTMLElement>(
             'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
         );
-        if (focusable.length > 0) {
-            // Slight delay to allow the modal to render
-            requestAnimationFrame(() => focusable[0].focus());
-        }
+        // Slight delay to allow the modal to render
+        const animationFrame = focusable.length > 0
+            ? requestAnimationFrame(() => {
+                focusable[0].focus({ preventScroll: true });
+            })
+            : null;
 
         document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
+        return () => {
+            if (animationFrame !== null) {
+                cancelAnimationFrame(animationFrame);
+            }
+            document.removeEventListener('keydown', handleKeyDown);
+        };
     }, [handleKeyDown]);
 
     return ref;

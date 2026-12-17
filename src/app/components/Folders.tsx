@@ -64,7 +64,7 @@ interface FoldersProps {
     onFolderSearchChange?: (term: string) => void;
     onClearSearchAndFilters?: () => void;
     onFolderSearchFetchingChange?: (fetching: boolean) => void;
-    onSearchMetaChange?: (meta: { tokens: string[], required_concepts: string[] } | null) => void;
+    onSearchMetaChange?: (meta: { tokens: string[], required_concepts: string[], relaxed?: boolean, media_type?: 'image' | 'video' | 'pdf' | null } | null) => void;
 
     /** Filter props passed down from FilterBar */
     selectedTags?: string[];
@@ -209,7 +209,6 @@ export const Folders: React.FC<FoldersProps> = ({
     const [internalSearchTerm, setInternalSearchTerm] = useState('');
     const searchTerm = folderSearchTerm !== undefined ? folderSearchTerm : internalSearchTerm;
     const setSearchTerm = onFolderSearchChange || setInternalSearchTerm;
-    const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
 
     const hasActiveFilters = Boolean(
         (selectedTags && selectedTags.length > 0) ||
@@ -226,10 +225,10 @@ export const Folders: React.FC<FoldersProps> = ({
     const [folderPage, setFolderPage] = useState(1);
 
     // Reset to first page when navigating into a different folder or when the
-    // (debounced) search term or filters change.
+    // search term or filters change.
     useEffect(() => {
         setFolderPage(1);
-    }, [currentFolderId, debouncedSearchTerm, selectedTags, selectedYears, dateFrom, dateTo, selectedPerson, personCondition, filterMediaType]);
+    }, [currentFolderId, searchTerm, selectedTags, selectedYears, dateFrom, dateTo, selectedPerson, personCondition, filterMediaType]);
 
     // Determine the media-type filter for the standard folders so the content
     // search is scoped correctly (e.g. only videos when inside the Videos folder).
@@ -246,9 +245,10 @@ export const Folders: React.FC<FoldersProps> = ({
     // fetching folder-name matches we would discard.
     const { data, isLoading: isInitialLoading, isFetching } = useFolderContents({
         parentId: currentFolderId,
-        searchTerm: debouncedSearchTerm,
+        searchTerm,
         apiURL,
-        page: debouncedSearchTerm ? 1 : folderPage,
+        isEnabled: !hasActiveFilters || !!searchTerm,
+        page: searchTerm ? 1 : folderPage,
         pageSize: FOLDER_PAGE_SIZE,
         reviewStatus: isEditor ? null : 'verified',
     });
@@ -270,13 +270,13 @@ export const Folders: React.FC<FoldersProps> = ({
     // pagination — identical to the Recents tab. Results are merged with the
     // folder-name matches from useFolderContents below.
     const { data: contentSearchData, isFetching: isContentSearchFetching } = useFolderContentSearch({
-        searchTerm: debouncedSearchTerm,
+        searchTerm,
         apiURL,
         page: folderPage,
         pageSize: FOLDER_PAGE_SIZE,
         mediaType: contentSearchMediaType,
         lang: lang || (user?.lang as 'en' | 'ar') || 'en',
-        isEnabled: !!debouncedSearchTerm || hasActiveFilters,
+        isEnabled: !!searchTerm || hasActiveFilters,
         selectedTags,
         selectedYears,
         dateFrom,
@@ -290,7 +290,7 @@ export const Folders: React.FC<FoldersProps> = ({
     // Both the folder-name query AND the content/embedding query must settle
     // before we consider the search "done" — this prevents partial results
     // from appearing before the full merged list is ready.
-    const isSearchFetching = (!!debouncedSearchTerm || hasActiveFilters)
+    const isSearchFetching = (!!searchTerm || hasActiveFilters)
         ? (isFetching || isContentSearchFetching)
         : false;
 
@@ -320,7 +320,7 @@ export const Folders: React.FC<FoldersProps> = ({
     // folder-name match first.
     const rawItems: FolderItem[] = React.useMemo(() => {
         const folderContents = data?.contents || [];
-        if (!debouncedSearchTerm && !hasActiveFilters) return folderContents;
+        if (!searchTerm && !hasActiveFilters) return folderContents;
 
         const contentMatches = contentSearchData?.contents || [];
         const seenIds = new Set<string | number>();
@@ -331,7 +331,7 @@ export const Folders: React.FC<FoldersProps> = ({
         // File matches are driven by contentMatches (/api/documents?scope=folders),
         // which applies identical active-folder checks, non-deleted parent verification,
         // completed-status filtering for viewers, and proper server-side pagination.
-        if (folderPage === 1 && debouncedSearchTerm) {
+        if (folderPage === 1 && searchTerm) {
             for (const item of folderContents) {
                 if (item.type === 'folder' && !seenIds.has(item.id)) {
                     seenIds.add(item.id);
@@ -347,12 +347,12 @@ export const Folders: React.FC<FoldersProps> = ({
             }
         }
         return merged;
-    }, [data, contentSearchData, debouncedSearchTerm, hasActiveFilters, folderPage]);
+    }, [data, contentSearchData, searchTerm, hasActiveFilters, folderPage]);
 
     // When searching or filtering, pagination is driven by the content/embedding search
     // (which now returns correct total_pages from the server). When browsing,
     // pagination is driven by the folder contents query.
-    const totalFolderPages = (debouncedSearchTerm || hasActiveFilters)
+    const totalFolderPages = (searchTerm || hasActiveFilters)
         ? (contentSearchData?.total_pages || 1)
         : (data?.total_pages || 1);
 
@@ -429,7 +429,7 @@ export const Folders: React.FC<FoldersProps> = ({
         if (filterBy === 'folders') return userItems.filter(i => i.type === 'folder');
         if (filterBy === 'files') return userItems.filter(i => i.type === 'file');
         if (filterBy === 'events') {
-            const term = (debouncedSearchTerm || '').trim().toLowerCase();
+            const term = (searchTerm || '').trim().toLowerCase();
             return userItems.filter(i => {
                 const itemEventName = ((i as any).event_name || '').trim().toLowerCase();
                 const itemName = (i.name || '').trim().toLowerCase();
@@ -448,16 +448,16 @@ export const Folders: React.FC<FoldersProps> = ({
             });
         }
         return userItems;
-    }, [filterBy, userItems, eventNamesSet, debouncedSearchTerm]);
+    }, [filterBy, userItems, eventNamesSet, searchTerm]);
     const totalItemsCount = React.useMemo(() => {
         if (filterBy !== 'none') {
             return filteredUserItems.length;
         }
-        if (debouncedSearchTerm || hasActiveFilters) {
+        if (searchTerm || hasActiveFilters) {
             return contentSearchData?.total_documents ?? filteredUserItems.length;
         }
         return data?.total_items ?? filteredUserItems.length;
-    }, [filterBy, filteredUserItems.length, debouncedSearchTerm, hasActiveFilters, contentSearchData?.total_documents, data?.total_items]);
+    }, [filterBy, filteredUserItems.length, searchTerm, hasActiveFilters, contentSearchData?.total_documents, data?.total_items]);
 
     const [isOperationLoading, setIsOperationLoading] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -466,12 +466,11 @@ export const Folders: React.FC<FoldersProps> = ({
     const [thumbnailRefreshKey, setThumbnailRefreshKey] = useState(0);
     const isLoading = isInitialLoading || isOperationLoading;
 
-    const isSearchDebouncing = (searchTerm || '').trim() !== (debouncedSearchTerm || '').trim();
     const isEventsFetching = filterBy === 'events' && (isEventsListLoading || isEventsListFetching);
-    const isAnyFetching = isFetching || isContentSearchFetching || isReviewStatusLoading || isEventsFetching || isSearchDebouncing || isFilterPending || isGroupPending;
+    const isAnyFetching = isFetching || isContentSearchFetching || isReviewStatusLoading || isEventsFetching || isFilterPending || isGroupPending;
 
     const fetchingMessage = React.useMemo(() => {
-        if (isSearchDebouncing || isSearchFetching) {
+        if (isSearchFetching) {
             return t('searchingDocuments') || 'Searching documents...';
         }
         if (isEventsFetching) {
@@ -484,7 +483,7 @@ export const Folders: React.FC<FoldersProps> = ({
             return t('updatingGrouping') || 'Updating grouping...';
         }
         return t('fetchingDocuments') || 'Fetching documents...';
-    }, [isSearchDebouncing, isSearchFetching, isEventsFetching, isFilterPending, filterBy, isGroupPending, groupBy, t]);
+    }, [isSearchFetching, isEventsFetching, isFilterPending, filterBy, isGroupPending, groupBy, t]);
 
     // Auto-clear operation loading, refreshing & navigation when fetch settles
     useEffect(() => {
@@ -644,14 +643,6 @@ export const Folders: React.FC<FoldersProps> = ({
     const selectedItemCount = selectedItems.length;
     const selectedMovableCount = selectedItems.filter((item) => isMovableItem(item)).length;
 
-    // Debounce search term
-    useEffect(() => {
-        const handler = setTimeout(() => {
-            setDebouncedSearchTerm(searchTerm);
-        }, 500);
-        return () => clearTimeout(handler);
-    }, [searchTerm]);
-
     // Sync breadcrumbs from backend data if available
     useEffect(() => {
         if (data?.breadcrumbs && Array.isArray(data.breadcrumbs)) {
@@ -717,7 +708,7 @@ export const Folders: React.FC<FoldersProps> = ({
         setIsSelectionMode(false);
         setLastClickedIndex(null);
         setFocusedItemIndex(null);
-    }, [currentFolderId, debouncedSearchTerm]);
+    }, [currentFolderId, searchTerm]);
 
     useEffect(() => {
         const pendingSelection = pendingDestinationSelectionRef.current;
@@ -728,7 +719,7 @@ export const Folders: React.FC<FoldersProps> = ({
             return;
         }
 
-        if (searchTerm || debouncedSearchTerm || hasActiveFilters || filterBy !== 'none') return;
+        if (searchTerm || hasActiveFilters || filterBy !== 'none') return;
 
         const itemIndex = filteredUserItems.findIndex(
             (item) => String(item.id) === pendingSelection.itemId
@@ -747,11 +738,11 @@ export const Folders: React.FC<FoldersProps> = ({
         requestAnimationFrame(() => {
             fileTileRefs.current[item.id]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
         });
-    }, [currentFolderId, searchTerm, debouncedSearchTerm, hasActiveFilters, filterBy, filteredUserItems, isAnyFetching]);
+    }, [currentFolderId, searchTerm, hasActiveFilters, filterBy, filteredUserItems, isAnyFetching]);
 
     useEffect(() => {
         setHiddenItemIds(new Set());
-    }, [currentFolderId, debouncedSearchTerm]);
+    }, [currentFolderId, searchTerm]);
 
     // React to external refresh trigger (e.g. upload-complete from parent)
     const prevTriggerRef = useRef(externalRefreshTrigger);
@@ -979,7 +970,6 @@ export const Folders: React.FC<FoldersProps> = ({
         // Clear search when navigating into a folder so its contents are shown
         if (folder.type === 'folder' || folder.is_standard || folder.node_type === 'N' || folder.node_type === 'F') {
             setSearchTerm('');
-            setDebouncedSearchTerm('');
         }
 
         // Prevent navigating to the exact same folder we are already in (avoids duplicate breadcrumbs on rapid double-clicks while loading)
@@ -1043,7 +1033,6 @@ export const Folders: React.FC<FoldersProps> = ({
         // Don't navigate if already on this crumb
         if (index === breadcrumbs.length - 1) return;
         setSearchTerm('');
-        setDebouncedSearchTerm('');
         setIsNavigating(true);
         if (target.id === null) {
             // Navigate back to root folders
@@ -1068,8 +1057,8 @@ export const Folders: React.FC<FoldersProps> = ({
         // Force refetch from server, bypassing stale time cache.
         // NOTE: during search the folder-name query is pinned to page 1 (folder
         // matches are only shown on page 1), so the key must match.
-        const folderQueryPage = debouncedSearchTerm ? 1 : folderPage;
-        queryClient.refetchQueries({ queryKey: ['folders', currentFolderId, debouncedSearchTerm, folderQueryPage, FOLDER_PAGE_SIZE] });
+        const folderQueryPage = searchTerm ? 1 : folderPage;
+        queryClient.refetchQueries({ queryKey: ['folders', currentFolderId, searchTerm, folderQueryPage, FOLDER_PAGE_SIZE] });
         queryClient.invalidateQueries({ queryKey: ['folder-content-count', currentFolderId] });
         queryClient.invalidateQueries({ queryKey: ['folder-content-search'] });
         queryClient.invalidateQueries({ queryKey: ['documents'] });
@@ -1084,8 +1073,8 @@ export const Folders: React.FC<FoldersProps> = ({
     };
 
     const updateItemsInCurrentView = (updater: (item: FolderItem) => FolderItem) => {
-        const folderQueryPage = debouncedSearchTerm ? 1 : folderPage;
-        queryClient.setQueryData(['folders', currentFolderId, debouncedSearchTerm, folderQueryPage, FOLDER_PAGE_SIZE], (previous: any) => {
+        const folderQueryPage = searchTerm ? 1 : folderPage;
+        queryClient.setQueryData(['folders', currentFolderId, searchTerm, folderQueryPage, FOLDER_PAGE_SIZE], (previous: any) => {
             if (!previous?.contents) return previous;
 
             return {
@@ -1105,8 +1094,8 @@ export const Folders: React.FC<FoldersProps> = ({
             return next;
         });
 
-        const folderQueryPage = debouncedSearchTerm ? 1 : folderPage;
-        queryClient.setQueryData(['folders', currentFolderId, debouncedSearchTerm, folderQueryPage, FOLDER_PAGE_SIZE], (previous: any) => {
+        const folderQueryPage = searchTerm ? 1 : folderPage;
+        queryClient.setQueryData(['folders', currentFolderId, searchTerm, folderQueryPage, FOLDER_PAGE_SIZE], (previous: any) => {
             if (!previous?.contents) return previous;
 
             return {
@@ -1544,7 +1533,7 @@ export const Folders: React.FC<FoldersProps> = ({
             return;
         }
 
-        if (!debouncedSearchTerm && !hasActiveFilters && String(destinationFolderId ?? '') === String(currentFolderId ?? '')) {
+        if (!searchTerm && !hasActiveFilters && String(destinationFolderId ?? '') === String(currentFolderId ?? '')) {
             showToast(t('alreadyInThisFolder') || 'Selected items are already in this folder.', 'info');
             return;
         }
@@ -1927,7 +1916,6 @@ export const Folders: React.FC<FoldersProps> = ({
 
         onClearSearchAndFilters?.();
         setSearchTerm('');
-        setDebouncedSearchTerm('');
         setFilterBy('none');
         setCurrentFolderId(destinationId);
         setBreadcrumbs(destinationBreadcrumbs);

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Document } from '../models/Document';
 import { PersonOption } from '../models/PersonOption';
 import { apiClient } from '../lib/apiClient';
+import { hasSameQueryCriteria } from '../lib/queryData';
 
 type ActiveSection = 'recent' | 'favorites' | 'folders' | 'people' | 'profilesearch';
 
@@ -28,6 +29,8 @@ interface DocumentsResponse {
     search_meta?: {
         tokens: string[];
         required_concepts: string[];
+        relaxed?: boolean;
+        media_type?: 'image' | 'video' | 'pdf' | null;
     };
 }
 
@@ -58,24 +61,25 @@ export function useDocuments({
     isEnabled = true
 }: UseDocumentsParams) {
     const selectedPersonKey = JSON.stringify(selectedPerson);
+    const queryKey = [
+        'documents',
+        activeSection,
+        activeFolder,
+        currentPage,
+        searchTerm,
+        dateFrom,
+        dateTo,
+        selectedPersonKey,
+        personCondition,
+        selectedTags,
+        selectedYears,
+        filterMediaType,
+        lang,
+        reviewStatus
+    ] as const;
 
     return useQuery({
-        queryKey: [
-            'documents',
-            activeSection,
-            activeFolder,
-            currentPage,
-            searchTerm,
-            dateFrom,
-            dateTo,
-            selectedPersonKey,
-            personCondition,
-            selectedTags,
-            selectedYears,
-            filterMediaType,
-            lang,
-            reviewStatus
-        ],
+        queryKey,
         queryFn: async ({ signal }): Promise<DocumentsResponse> => {
             // Folders section logic handled separately unless inside standard folders
             if (activeSection === 'folders' && !activeFolder) {
@@ -153,7 +157,16 @@ export function useDocuments({
 
             if (!endpoint) return { documents: [], total_pages: 1 };
 
-            const data = await apiClient.get(`${endpoint}?${params.toString()}`, { signal });
+            const data = await apiClient.get(
+                `${endpoint}?${params.toString()}`,
+                {
+                    signal,
+                    headers: searchTerm
+                        ? { 'X-EDMS-Disable-Retry': 'true' }
+                        : undefined,
+                },
+                searchTerm ? 0 : undefined,
+            );
             let fetchedDocs = data[dataKey] || [];
 
             // Client-side filtering for folders (mirrors existing logic)
@@ -174,8 +187,9 @@ export function useDocuments({
         },
         enabled: isEnabled && (activeSection !== 'folders' || !!activeFolder),
         placeholderData: (previousData, previousQuery) => {
-            if (previousQuery?.queryKey[7] !== selectedPersonKey) return undefined;
-            return previousData;
+            return hasSameQueryCriteria(previousQuery?.queryKey, queryKey, 3)
+                ? previousData
+                : undefined;
         },
         staleTime: 1000 * 60, // 1 minute
     });

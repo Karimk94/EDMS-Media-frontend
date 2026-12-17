@@ -107,7 +107,7 @@ the frontend.
 - **Pagination** (First / Prev / Next / Last) with `keepPreviousData` to avoid flicker.
 
 ### Search & Filtering (Advanced Filters)
-- **Free-text search** — runs the original sentence through semantic vector search and sends Smart Search concepts to SQL keyword search; the API fuses their ranked candidates and applies filters.
+- **Free-text search** — removes conversational filler, turns explicit phrases such as `pictures`/`videos` into media filters, extracts required conjunctions, and sends remaining concepts to semantic and SQL keyword search.
 - **Person filter** — multi-select with `any` / `all` condition logic.
 - **Tag filter** — multi-select with shortlist support.
 - **Date-range filter** — from/to date-time pickers.
@@ -415,7 +415,7 @@ At upload, searchable photo content (such as its caption or extracted text) is e
 5. **Video Summarization** (port 5008) — for videos: object/face detection + audio transcription → context summary.
 6. **Translation/Rephrasing** (port 5005) — cleans/enhances extracted text.
 7. **Embedding** (port 5003) — converts searchable photo content (caption, extracted text, and abstract) into a vector and upserts it into **ChromaDB** during upload/processing; the service also embeds search text for semantic queries.
-8. **Smart Search** (port 5006) — at query time, extracts context-relevant keyword terms; the original sentence is embedded separately for semantic retrieval.
+8. **Smart Search** (port 5006) — at query time, removes conversational filler, preserves original spellings, extracts required conjunctions, and identifies explicit image/video/file intent; the original sentence is embedded separately for semantic retrieval. The backend retries strict natural-language interpretations with broad hybrid candidates when the strict query would return zero results.
 
 **Persistence:**
 9. Writes results (abstract, tags, persons, processing status) back to **Oracle** (`PROFILE` table) and marks the job complete in the **SQLite queue**.
@@ -464,7 +464,7 @@ This frontend is one node in a larger `d:\projects\new EDMS py\` ecosystem. Ever
 | **Embedding Service** | `Embedding Service` | 5003 | FastAPI + **GovAI API** (`qwen3-embedding-8b`) | Converts text → vector via `POST /embed`. Powers ChromaDB semantic search. The EDMS API's `vector_client.py` calls this to upsert/query document abstract embeddings. |
 | **OCR** | `OCR py` | 5004 | Flask + **EasyOCR** (PyTorch) + **Ollama Gemma3:12b** (text cleanup) / **GovAI** `qwen3-vl-30b` | Hybrid multilingual (EN/AR) OCR. Searchable PDFs → PyMuPDF direct extraction; scanned PDFs/images → EasyOCR → Gemma cleanup. Endpoints: `/ocr`, `/translate_image_stream`, `/process_pdf`, `/process_pdf_stream`. |
 | **Translator / Rephraser** | `Translator Rephraser py` | 5005 | Flask + **Gemma** (HuggingFace Transformers) | Auto-detect EN↔AR translation, contextual rephrasing, on-demand alternatives, live streaming response, cancellable. Used to clean/enhance OCR text and abstracts. |
-| **Smart Search** | `Smart Search Service` | 5006 | FastAPI + **GovAI API** (`qwen3-235b-fp16`) | Turns a free-text search sentence into logical **tokens** (key nouns/entities/concepts) via `POST /tokenize`. Auto-detects language, corrects spelling, removes stop words. Tokens enrich SQL `LIKE` keyword candidates; the original sentence is embedded independently. |
+| **Smart Search** | `Smart Search Service` | 5006 | FastAPI + **GovAI API** (`qwen3-235b-fp16`) | Turns a free-text search sentence into logical **tokens** (key nouns/entities/concepts) via `POST /tokenize`. Auto-detects language, adds corrected spellings without dropping original terms, and removes stop words. Tokens enrich SQL `LIKE` keyword candidates; the original sentence is embedded independently. |
 | **Video Summarizer** | `Video Context Summarizer` | 5008 | Flask + **Whisper** (audio transcription) + **YOLO** (object detection) + **DeepFace** (face detection) + `ffmpeg` | Generates a context summary for video files using strategic sampling of key frames + audio chunks. Fully offline after model download. |
 | **Dataiku Model API** | `Dataiku Model API` | 13000 | **Dataiku** hosted model (VGG-Face + RetinaFace) | The actual ML inference engine for face detection/recognition. Holds `embeddings.json` (vectors only — no images). Called exclusively by the Face Recognition gateway. Uses an internal self-signed certificate (`DATAIKU_VERIFY_SSL=false` in dev). |
 

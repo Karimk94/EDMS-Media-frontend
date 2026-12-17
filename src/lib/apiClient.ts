@@ -190,7 +190,7 @@ const DEFAULT_HEADERS: Record<string, string> = {
 };
 
 export const apiClient = {
-    async get<T = any>(url: string, options?: RequestInit): Promise<T> {
+    async get<T = any>(url: string, options?: RequestInit, maxRetries?: number): Promise<T> {
         const resolvedUrl = withBasePath(url);
         return fetchWithRetry(async () => {
             const response = await fetch(resolvedUrl, {
@@ -200,7 +200,7 @@ export const apiClient = {
                 headers: { ...DEFAULT_HEADERS, ...(options?.headers || {}) },
             });
             return handleResponse(response);
-        }, 'GET');
+        }, 'GET', maxRetries);
     },
 
     async post<T = any>(url: string, body?: any, options?: RequestInit, maxRetries?: number): Promise<T> {

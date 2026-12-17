@@ -41,9 +41,17 @@ async function fetchBackend(
   headers: Headers,
   body: ReadableStream<Uint8Array> | null,
   timeoutMs: number,
+  requestSignal?: AbortSignal,
 ): Promise<Response> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const abortForClient = () => controller.abort();
+
+  if (requestSignal?.aborted) {
+    controller.abort();
+  } else {
+    requestSignal?.addEventListener('abort', abortForClient, { once: true });
+  }
 
   try {
     return await fetch(targetUrl, {
@@ -57,6 +65,7 @@ async function fetchBackend(
     });
   } finally {
     clearTimeout(timeout);
+    requestSignal?.removeEventListener('abort', abortForClient);
   }
 }
 
@@ -117,6 +126,9 @@ async function proxyHandler(req: NextRequest): Promise<NextResponse> {
 
   const headers = new Headers(req.headers);
   headers.set('X-App-Source', 'edms-media');
+  const requestId = headers.get('X-Request-ID') || globalThis.crypto.randomUUID();
+  headers.set('X-Request-ID', requestId);
+  const retryDisabled = headers.get('X-EDMS-Disable-Retry') === 'true';
 
   // Forward authenticated Windows/IIS user for SSO endpoints
   if (path.includes('/auth/sso')) {
@@ -152,10 +164,11 @@ async function proxyHandler(req: NextRequest): Promise<NextResponse> {
         headers,
         req.body,
         timeoutMs,
+        req.signal,
       );
 
       // Check if we should retry this response
-      if (isRetryableStatus(response.status) && canRetryRequest(req.method, null, response) && attempt < MAX_PROXY_RETRIES) {
+      if (!retryDisabled && isRetryableStatus(response.status) && canRetryRequest(req.method, null, response) && attempt < MAX_PROXY_RETRIES) {
         lastResponse = response;
         const delay = PROXY_RETRY_BASE_DELAY_MS * Math.pow(2, attempt);
         console.warn(`[Proxy] ${req.method} ${path} returned ${response.status}, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_PROXY_RETRIES})`);
@@ -235,16 +248,22 @@ async function proxyHandler(req: NextRequest): Promise<NextResponse> {
 
       // Timeout — don't retry (would just timeout again)
       if (error instanceof Error && error.name === 'AbortError') {
+        if (req.signal.aborted) {
+          return new NextResponse(null, {
+            status: 499,
+            headers: { 'X-Request-ID': requestId },
+          });
+        }
         const duration = Date.now() - startTime;
         console.error(`[Proxy] ${req.method} ${path} timed out after ${duration}ms`);
         return NextResponse.json(
           { error: `Backend request timed out after ${timeoutMs}ms.` },
-          { status: 504 },
+          { status: 504, headers: { 'X-Request-ID': requestId } },
         );
       }
 
       // Network error — retry if allowed
-      if (!/^\/admin\/persons\/\d+\/reset-embeddings$/.test(path) && canRetryRequest(req.method, error) && attempt < MAX_PROXY_RETRIES) {
+      if (!retryDisabled && !/^\/admin\/persons\/\d+\/reset-embeddings$/.test(path) && canRetryRequest(req.method, error) && attempt < MAX_PROXY_RETRIES) {
         const delay = PROXY_RETRY_BASE_DELAY_MS * Math.pow(2, attempt);
         console.warn(`[Proxy] ${req.method} ${path} network error, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_PROXY_RETRIES}):`, error);
         await new Promise(resolve => setTimeout(resolve, delay));
@@ -254,7 +273,10 @@ async function proxyHandler(req: NextRequest): Promise<NextResponse> {
       // Exhausted retries or non-retryable error
       const duration = Date.now() - startTime;
       console.error(`[Proxy] ${req.method} ${path} failed after ${attempt + 1} attempt(s) (${duration}ms):`, error);
-      return NextResponse.json({ error: 'Error forwarding request to the backend.' }, { status: 502 });
+      return NextResponse.json(
+        { error: 'Error forwarding request to the backend.' },
+        { status: 502, headers: { 'X-Request-ID': requestId } },
+      );
     }
   }
 
@@ -265,11 +287,14 @@ async function proxyHandler(req: NextRequest): Promise<NextResponse> {
   if (lastResponse) {
     return NextResponse.json(
       { error: `Backend returned ${lastResponse.status} after ${MAX_PROXY_RETRIES + 1} attempts.` },
-      { status: lastResponse.status },
+      { status: lastResponse.status, headers: { 'X-Request-ID': requestId } },
     );
   }
 
-  return NextResponse.json({ error: 'Error forwarding request to the backend.' }, { status: 502 });
+  return NextResponse.json(
+    { error: 'Error forwarding request to the backend.' },
+    { status: 502, headers: { 'X-Request-ID': requestId } },
+  );
 }
 
 export async function GET(req: NextRequest) {

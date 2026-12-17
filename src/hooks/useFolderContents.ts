@@ -1,6 +1,7 @@
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
 import { withBasePath } from '../lib/basePath';
+import { hasSameQueryCriteria } from '../lib/queryData';
 
 export interface FolderItem {
     id: string | number;
@@ -52,9 +53,11 @@ export function useFolderContents({
     pageSize = 60,
     reviewStatus = null
 }: UseFolderContentsParams) {
+    const queryKey = ['folders', parentId, searchTerm, page, pageSize, reviewStatus] as const;
+
     return useQuery({
-        queryKey: ['folders', parentId, searchTerm, page, pageSize, reviewStatus],
-        queryFn: async (): Promise<FoldersResponse> => {
+        queryKey,
+        queryFn: async ({ signal }): Promise<FoldersResponse> => {
             const params = new URLSearchParams();
             if (parentId) params.append('parent_id', String(parentId));
 
@@ -66,14 +69,30 @@ export function useFolderContents({
             else if (parentId === 'videos') params.append('media_type', 'video');
             else if (parentId === 'files') params.append('media_type', 'pdf');
 
-            if (searchTerm) params.append('search', searchTerm);
+            if (searchTerm) {
+                params.append('search', searchTerm);
+                params.append('folders_only', 'true');
+            }
             if (reviewStatus) params.append('review_status', reviewStatus);
 
-            return apiClient.get(`${apiURL}/folders?${params.toString()}`);
+            return apiClient.get(
+                `${apiURL}/folders?${params.toString()}`,
+                {
+                    signal,
+                    headers: searchTerm
+                        ? { 'X-EDMS-Disable-Retry': 'true' }
+                        : undefined,
+                },
+                searchTerm ? 0 : undefined,
+            );
         },
         enabled: isEnabled,
         staleTime: 1000 * 60, // 1 minute
-        placeholderData: keepPreviousData,
+        placeholderData: (previousData, previousQuery) => {
+            return hasSameQueryCriteria(previousQuery?.queryKey, queryKey, 3)
+                ? previousData
+                : undefined;
+        },
     });
 }
 

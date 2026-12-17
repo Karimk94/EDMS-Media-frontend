@@ -1,6 +1,7 @@
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
 import { withBasePath } from '../lib/basePath';
+import { hasSameQueryCriteria } from '../lib/queryData';
 import { FolderItem } from './useFolderContents';
 import { PersonOption } from '../models/PersonOption';
 
@@ -63,6 +64,8 @@ interface FolderContentSearchResponse {
     search_meta?: {
         tokens: string[];
         required_concepts: string[];
+        relaxed?: boolean;
+        media_type?: 'image' | 'video' | 'pdf' | null;
     };
 }
 
@@ -100,23 +103,24 @@ export function useFolderContentSearch({
         (selectedPerson && selectedPerson.length > 0) ||
         mediaType
     );
+    const queryKey = [
+        'folder-content-search',
+        searchTerm,
+        page,
+        pageSize,
+        mediaType,
+        lang,
+        JSON.stringify(selectedTags || []),
+        JSON.stringify(selectedYears || []),
+        dateFrom ? dateFrom.toISOString() : null,
+        dateTo ? dateTo.toISOString() : null,
+        JSON.stringify(selectedPerson || []),
+        personCondition,
+        reviewStatus,
+    ] as const;
 
     return useQuery({
-        queryKey: [
-            'folder-content-search',
-            searchTerm,
-            page,
-            pageSize,
-            mediaType,
-            lang,
-            JSON.stringify(selectedTags || []),
-            JSON.stringify(selectedYears || []),
-            dateFrom ? dateFrom.toISOString() : null,
-            dateTo ? dateTo.toISOString() : null,
-            JSON.stringify(selectedPerson || []),
-            personCondition,
-            reviewStatus,
-        ],
+        queryKey,
         queryFn: async ({ signal }): Promise<FolderContentSearchResponse> => {
             if (!searchTerm && !hasFilters) {
                 return { contents: [], total_pages: 1, total_documents: 0 };
@@ -172,8 +176,17 @@ export function useFolderContentSearch({
                 search_meta?: {
                     tokens: string[];
                     required_concepts: string[];
+                    relaxed?: boolean;
+                    media_type?: 'image' | 'video' | 'pdf' | null;
                 };
-            }>(`${apiURL}/documents?${params.toString()}`, { signal });
+            }>(
+                `${apiURL}/documents?${params.toString()}`,
+                {
+                    signal,
+                    headers: { 'X-EDMS-Disable-Retry': 'true' },
+                },
+                0,
+            );
 
             const contents: FolderItem[] = (data.documents || []).map((doc) => ({
                 id: doc.doc_id,
@@ -207,7 +220,11 @@ export function useFolderContentSearch({
             };
         },
         enabled: isEnabled && (!!searchTerm || hasFilters),
-        placeholderData: keepPreviousData,
+        placeholderData: (previousData, previousQuery) => {
+            return hasSameQueryCriteria(previousQuery?.queryKey, queryKey, 2)
+                ? previousData
+                : undefined;
+        },
         staleTime: 1000 * 60, // 1 minute
     });
 }

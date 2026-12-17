@@ -6,7 +6,6 @@ import { enGB } from 'date-fns/locale/en-GB';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { Suspense, useEffect, useState, useRef } from 'react';
 import { registerLocale } from 'react-datepicker';
-import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useDocumentModals } from '../../hooks/useDocumentModals';
 import { useDocuments } from '../../hooks/useDocuments';
 import type { Person } from '../../hooks/usePersons';
@@ -107,7 +106,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     const [selectedYears, setSelectedYears] = useState<number[]>([]);
     const [filterMediaType, setFilterMediaType] = useState<'image' | 'video' | 'pdf' | null>(null);
     const [isFolderSearchFetching, setIsFolderSearchFetching] = useState<boolean>(false);
-    const [folderSearchMeta, setFolderSearchMeta] = useState<{ tokens: string[], required_concepts: string[] } | null>(null);
+    const [folderSearchMeta, setFolderSearchMeta] = useState<{ tokens: string[], required_concepts: string[], relaxed?: boolean, media_type?: 'image' | 'video' | 'pdf' | null } | null>(null);
 
     const lang = currentLang;
     const theme = currentTheme;
@@ -128,9 +127,6 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
 
     const { processingDocs, addProcessingDocs, removeProcessingDocs, clearProcessingDocs, isProcessing } =
         useProcessingStatus({ user, activeSection, activeFolder, apiURL: API_PROXY_URL });
-
-    // Debounce search term to reduce API calls during typing
-    const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
 
     // Whether the current section grants write (editor) access to this user.
     const sectionIsWritable = isSectionWritable(activeSection);
@@ -155,7 +151,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         isFetching: isDocumentsFetching,
         error: documentsError
     } = useDocuments({
-        activeSection, activeFolder, currentPage, searchTerm: debouncedSearchTerm,
+        activeSection, activeFolder, currentPage, searchTerm,
         dateFrom, dateTo, selectedPerson, personCondition,
         selectedTags, selectedYears, filterMediaType, lang,
         reviewStatus: mustFilterCompleted ? 'verified' : null,
@@ -174,7 +170,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         }
     }, [documentsData?.documents]);
     const totalPages = documentsData?.total_pages || 1;
-    // Use isFetching to show skeleton during search/page change (isLoading is false when keepPreviousData is used)
+    // Use isFetching to show a skeleton during pagination while the current query is retained.
     const isLoading = isDocumentsLoading;
     const isFetchingDocuments = isDocumentsFetching;
     const error = documentsError instanceof Error ? documentsError.message : (documentsError ? String(documentsError) : null);
@@ -257,8 +253,8 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     }, [isDocumentsLoading, initialLoadDone]);
 
     // Reset searching/page-changing states when fetching completes.
-    // Detects the falling edge (wasFetching → notFetching) so it works
-    // reliably regardless of debounce timing or React Query cache hits.
+    // Detects the falling edge (wasFetching → notFetching) reliably across
+    // React Query cache hits.
     useEffect(() => {
         if (wasFetchingRef.current && !isDocumentsFetching) {
             // Fetch just finished — clear any active transition states
@@ -268,20 +264,21 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         wasFetchingRef.current = isDocumentsFetching;
     }, [isDocumentsFetching, isSearching, isPageChanging]);
 
-    // Safety net: if the debounced term has settled and there is no fetch
-    // in progress, reset isSearching. This covers cache-hit scenarios where
-    // isFetching never goes true at all (e.g. re-searching the same term).
+    // Reset searching for cache-hit scenarios where no fetch starts.
     useEffect(() => {
-        if (isSearching && !isDocumentsFetching && debouncedSearchTerm === searchTerm) {
+        if (isSearching && !isDocumentsFetching) {
             setIsSearching(false);
         }
-    }, [isSearching, isDocumentsFetching, debouncedSearchTerm, searchTerm]);
+    }, [isSearching, isDocumentsFetching]);
 
     // --- Handlers ---
-    const handleSearch = (newSearchTerm: string) => { 
-        setIsSearching(true);
-        setSearchTerm(newSearchTerm); 
-        setCurrentPage(1); 
+    const handleSearch = (newSearchTerm: string) => {
+        const nextSearchTerm = newSearchTerm.trim();
+        const isFolderGrid = activeSection === 'folders' && !activeFolder;
+
+        setIsSearching(nextSearchTerm !== searchTerm && !isFolderGrid);
+        setSearchTerm(nextSearchTerm);
+        setCurrentPage(1);
     };
 
     const handleClearFilters = () => {
@@ -427,7 +424,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
             );
         }
 
-        // Show skeleton loader during initial load, or during search/page change when fetching.
+        // Show skeleton loader during initial load or a page/search transition.
         // For viewers (or read-only sections), also wait for review statuses to load so
         // unverified documents never flash on screen before filtering completes.
         const isWaitingForReviewStatus = mustFilterCompleted && visibleDocIds.length > 0
@@ -561,7 +558,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
                     isSidebarOpen={isSidebarOpen}
                     toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
                     activeSection={activeSection}
-                    isLoading={isSearching}
+                    isLoading={isSearching || (activeSection === 'folders' && !activeFolder && isFolderSearchFetching)}
                 />
 
                 <div className="flex flex-1 overflow-hidden">
