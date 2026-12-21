@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
 import { apiClient } from '../lib/apiClient';
 import { normalizeRecentZoom } from '../lib/recentZoom';
+import { normalizeRecentViewMode, type RecentViewMode } from '../lib/recentViewMode';
 
 export function useUserPreferences() {
     const queryClient = useQueryClient();
@@ -132,6 +133,42 @@ export function useUserPreferences() {
         }
     });
 
+    const updateRecentViewModeMutation = useMutation({
+        mutationFn: async (recentViewMode: RecentViewMode) => {
+            const recent_view_mode = normalizeRecentViewMode(recentViewMode);
+            await apiClient.put('/api/user/recent-view-mode', { recent_view_mode });
+            return recent_view_mode;
+        },
+        onMutate: async (newRecentViewMode) => {
+            await queryClient.cancelQueries({ queryKey: ['user'] });
+            const previousUser = queryClient.getQueryData(['user']);
+            const recent_view_mode = normalizeRecentViewMode(newRecentViewMode);
+
+            localStorage.setItem('recent_view_mode', recent_view_mode);
+            queryClient.setQueryData(['user'], (oldUser: any) => {
+                if (!oldUser) return oldUser;
+                return { ...oldUser, recent_view_mode };
+            });
+
+            return { previousUser };
+        },
+        onError: (err, newRecentViewMode, context) => {
+            if (context?.previousUser) {
+                queryClient.setQueryData(['user'], context.previousUser);
+                const previousViewMode = (context.previousUser as any).recent_view_mode;
+                if (previousViewMode) {
+                    localStorage.setItem(
+                        'recent_view_mode',
+                        normalizeRecentViewMode(previousViewMode),
+                    );
+                }
+            }
+        },
+        onSettled: () => {
+            queryClient.invalidateQueries({ queryKey: ['user'] });
+        }
+    });
+
     const updateFolderZoomMutation = useMutation({
         mutationFn: async (folderZoom: number) => {
             const folder_zoom = normalizeRecentZoom(folderZoom);
@@ -173,6 +210,8 @@ export function useUserPreferences() {
         isUpdatingViewMode: updateViewModeMutation.isPending,
         updateRecentZoom: updateRecentZoomMutation.mutateAsync,
         isUpdatingRecentZoom: updateRecentZoomMutation.isPending,
+        updateRecentViewMode: updateRecentViewModeMutation.mutateAsync,
+        isUpdatingRecentViewMode: updateRecentViewModeMutation.isPending,
         updateFolderZoom: updateFolderZoomMutation.mutateAsync,
         isUpdatingFolderZoom: updateFolderZoomMutation.isPending,
     };

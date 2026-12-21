@@ -343,6 +343,7 @@ export interface DocumentListProps {
     enableCollage?: boolean;
     showFavoriteButton?: boolean;
     gridZoom?: number;
+    viewMode?: 'grid' | 'compact' | 'list';
 
     lang: 'en' | 'ar';
     t: Function;
@@ -359,6 +360,7 @@ export interface DocumentItemProps {
     showFavoriteButton?: boolean;
     /** Incremented to bust browser-cached thumbnails after processing completes. */
     thumbnailRefreshKey?: number;
+    variant?: 'grid' | 'compact' | 'list';
 
     lang: 'en' | 'ar';
     t: Function;

@@ -16,6 +16,7 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({
   isTagsLoading = false,
   showFavoriteButton = true,
   thumbnailRefreshKey = 0,
+  variant = 'grid',
   lang,
   t
 }) => {
@@ -180,17 +181,135 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({
   const cleanDocName = doc.docname ? doc.docname.replace(/\.[^/.]+$/, "") : "";
   const typeIcon = getFileTypeIcon();
 
+  if (variant === 'list') {
+    const compactTags = itemTags.slice(0, 2);
+    return (
+      <div
+        onClick={() => onDocumentClick(doc)}
+        className="group relative grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-gray-200 bg-white px-3 py-2.5 transition last:border-b-0 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700/60 sm:grid-cols-[minmax(0,2fr)_90px_92px_36px] lg:grid-cols-[minmax(0,2fr)_90px_92px_minmax(150px,1fr)_36px]"
+      >
+        {isProcessing && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-md bg-black/40">
+            <Spinner size="sm" />
+          </div>
+        )}
+
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-md bg-gray-100 dark:bg-gray-700">
+            {thumbnailUrl && !imageError ? (
+              <Image
+                src={finalThumbnailUrl}
+                alt="Thumbnail"
+                fill
+                sizes="96px"
+                className="object-cover"
+                onError={() => setImageError(true)}
+                draggable={false}
+                unoptimized={true}
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <Image
+                  src={typeIcon || withBasePath('/file.svg')}
+                  alt="File Type"
+                  width={32}
+                  height={32}
+                  className="opacity-40 dark:opacity-60"
+                />
+              </div>
+            )}
+            {doc.media_type === 'video' && !imageError && (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                <Image src={withBasePath('/play-icon.svg')} alt="Play Video" width={24} height={24} className="opacity-80" />
+              </div>
+            )}
+          </div>
+
+          <div className="min-w-0">
+            <h3
+              className="truncate text-sm font-semibold text-gray-900 transition group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-300"
+              title={cleanDocName}
+            >
+              {cleanDocName || "No title available."}
+            </h3>
+            {doc.event_name && (
+              <div className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400">
+                <Image src={withBasePath('/folder.svg')} alt="" width={11} height={11} className="opacity-60 dark:opacity-80" />
+                <span className="truncate font-medium" title={doc.event_name}>{doc.event_name}</span>
+              </div>
+            )}
+            <div className="mt-1 flex min-w-0 items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400 sm:hidden">
+              <span className="uppercase">{doc.media_type}</span>
+              <span>{displayDate}</span>
+            </div>
+            <div className="mt-1 flex min-w-0 flex-wrap gap-1 lg:hidden">
+              {isTagsLoading ? (
+                <span className="h-4 w-12 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
+              ) : compactTags.map((tag, index) => (
+                <button
+                  key={index}
+                  onClick={(event) => handleTagClick(event, tag.text)}
+                  className="max-w-28 truncate rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-medium text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                  title={tag.text}
+                >
+                  {tag.text}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="hidden min-w-0 text-xs font-medium uppercase text-gray-500 dark:text-gray-400 sm:block">
+          {doc.media_type}
+        </div>
+        <div className="hidden text-xs text-gray-500 dark:text-gray-400 sm:block">
+          {displayDate}
+        </div>
+        <div className="relative hidden min-w-0 flex-nowrap items-center gap-1 overflow-hidden lg:flex">
+          {isTagsLoading ? (
+            <>
+              <span className="h-5 w-12 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
+              <span className="h-5 w-16 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
+            </>
+          ) : (
+            visibleTags.map((tag, index) => (
+              <button
+                key={index}
+                onClick={(event) => handleTagClick(event, tag.text)}
+                className="min-w-0 truncate rounded bg-gray-200 px-1.5 py-0.5 text-[11px] font-medium text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+                title={tag.text}
+              >
+                {tag.text}
+              </button>
+            ))
+          )}
+        </div>
+        <div className="flex justify-end">
+          {showFavoriteButton && (
+            <button
+              onClick={handleFavoriteClick}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-yellow-500 dark:hover:bg-gray-600"
+              aria-label={t('favorites')}
+            >
+              <Image src={withBasePath(isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg")} alt="" width={20} height={20} />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       onClick={() => onDocumentClick(doc)}
-      className="cursor-pointer group flex flex-col relative"
+      className={`cursor-pointer group flex flex-col relative ${variant === 'compact' ? 'text-sm' : ''}`}
     >
       {isProcessing && (
         <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-lg z-10">
           <Spinner size="sm" />
         </div>
       )}
-      <div className="relative aspect-w-16 aspect-h-9 mb-2">
+      <div className={`relative aspect-w-16 aspect-h-9 ${variant === 'compact' ? 'mb-1.5' : 'mb-2'}`}>
         {thumbnailUrl && !imageError ? (
           <Image
             src={finalThumbnailUrl}
@@ -229,15 +348,15 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({
         {showFavoriteButton && (
           <button
             onClick={handleFavoriteClick}
-            className="absolute top-2 left-2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black bg-opacity-30 text-white hover:text-yellow-400"
+            className={`absolute top-2 left-2 z-20 flex items-center justify-center rounded-full bg-black bg-opacity-30 text-white hover:text-yellow-400 ${variant === 'compact' ? 'h-7 w-7' : 'h-8 w-8'}`}
           >
-            <Image src={withBasePath(isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg")} alt="" width={24} height={24} />
+            <Image src={withBasePath(isFavorite ? "/icons/star-filled.svg" : "/icons/star-outline.svg")} alt="" width={variant === 'compact' ? 20 : 24} height={variant === 'compact' ? 20 : 24} />
           </button>
         )}
       </div>
 
       <div className="flex flex-col flex-grow">
-        <h3 className="font-bold text-base text-gray-900 dark:text-white truncate group-hover:text-gray-600 dark:group-hover:text-gray-400 transition" title={cleanDocName}>{cleanDocName || "No title available."}</h3>
+        <h3 className={`font-bold text-gray-900 dark:text-white truncate group-hover:text-gray-600 dark:group-hover:text-gray-400 transition ${variant === 'compact' ? 'text-sm' : 'text-base'}`} title={cleanDocName}>{cleanDocName || "No title available."}</h3>
         
         {/* Display event/folder name if document was found via event search */}
         {doc.event_name && (
@@ -249,8 +368,8 @@ export const DocumentItem: React.FC<DocumentItemProps> = ({
           </div>
         )}
         
-        <p className="text-xs text-gray-500 dark:text-gray-400">{displayDate}</p>
-        <div className="relative mt-auto pt-1 mb-1 h-5">
+        <p className={`${variant === 'compact' ? 'text-[11px]' : 'text-xs'} text-gray-500 dark:text-gray-400`}>{displayDate}</p>
+        <div className={`relative mt-auto h-5 ${variant === 'compact' ? 'mb-0 pt-0.5' : 'mb-1 pt-1'}`}>
           {isTagsLoading ? (
             <div className="flex flex-wrap gap-1">
               <div className="h-5 bg-gray-300 dark:bg-gray-700 rounded w-12"></div>

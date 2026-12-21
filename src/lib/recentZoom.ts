@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type { RecentViewMode } from './recentViewMode';
 
 export const RECENT_ZOOM_MIN = 50;
 export const RECENT_ZOOM_MAX = 200;
@@ -54,6 +55,11 @@ export function getGridZoomStyle(zoom: number, columns: GridColumnCounts): Recen
     };
 }
 
-export function getRecentGridStyle(zoom: number): RecentGridStyle {
-    return getGridZoomStyle(zoom, { xs: 1, sm: 2, md: 3, lg: 4, xl: 5 });
+export function getRecentGridStyle(
+    zoom: number,
+    viewMode: Exclude<RecentViewMode, 'list'> = 'grid',
+): RecentGridStyle {
+    return viewMode === 'compact'
+        ? getGridZoomStyle(zoom, { xs: 2, sm: 3, md: 5, lg: 6, xl: 8 })
+        : getGridZoomStyle(zoom, { xs: 1, sm: 2, md: 3, lg: 4, xl: 5 });
 }

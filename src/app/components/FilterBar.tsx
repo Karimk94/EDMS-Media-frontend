@@ -32,7 +32,7 @@ interface FilterBarProps {
     t: Function;
     lang: 'en' | 'ar';
     theme: 'light' | 'dark';
-    zoomControls?: ReactNode;
+    displayControls?: ReactNode;
 }
 
 /**
@@ -42,7 +42,7 @@ export function FilterBar({
     apiURL, selectedTags, setSelectedTags, selectedYears, setSelectedYears,
     dateFrom, setDateFrom, dateTo, setDateTo, selectedPerson, setSelectedPerson,
     personCondition, setPersonCondition, filterMediaType, setFilterMediaType,
-    hasActiveFilters, onClearFilters, onPageReset, t, lang, theme, zoomControls
+    hasActiveFilters, onClearFilters, onPageReset, t, lang, theme, displayControls
 }: FilterBarProps) {
     const isRtl = lang === 'ar';
 
@@ -79,7 +79,7 @@ export function FilterBar({
                     lang={lang}
                     theme={theme}
                 />
-                {zoomControls}
+                {displayControls}
                 {hasActiveFilters && (
                     <button
                         onClick={onClearFilters}

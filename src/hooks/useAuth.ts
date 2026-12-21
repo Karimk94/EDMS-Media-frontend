@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '../lib/apiClient';
+import type { RecentViewMode } from '../lib/recentViewMode';
 
 interface User {
     username: string;
@@ -14,6 +15,7 @@ interface User {
     is_upper_admin?: boolean;
     view_mode?: 'grid' | 'list';
     recent_zoom?: number;
+    recent_view_mode?: RecentViewMode;
     folder_zoom?: number;
     tab_permissions?: { tab_key: string; can_read: boolean; can_write: boolean }[];
 }

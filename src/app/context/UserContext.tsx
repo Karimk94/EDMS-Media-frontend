@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
+import type { RecentViewMode } from '../../lib/recentViewMode';
 
 interface TabPermission {
     tab_key: string;
@@ -19,6 +20,7 @@ interface User {
     is_upper_admin?: boolean;
     view_mode?: 'grid' | 'list';
     recent_zoom?: number;
+    recent_view_mode?: RecentViewMode;
     folder_zoom?: number;
     tab_permissions?: TabPermission[];
 }

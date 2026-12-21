@@ -354,7 +354,7 @@ All hooks live in `src/hooks/` and use TanStack Query. Each encapsulates a domai
 `src/data/personSearchAliases.json` maps official role titles and transliteration variants to `LKP_PERSON` names. Matching is performed on complete comma-separated phrases so titles such as "Deputy Ruler" are not incorrectly matched to a shorter "Ruler" alias.
 | `useQuota` | User quota (remaining / total) | `/api/auth/user` |
 | `useDownload` | Blob download (with watermark) | `/api/document/{id}/download` |
-| `useUserPreferences` | Language / theme / folder view mode / Recents and Folders zoom preferences | `/api/auth/user`, `/api/user/{recent,folder}-zoom` |
+| `useUserPreferences` | Language / theme / folder and Recents display modes / Recents and Folders zoom preferences | `/api/auth/user`, `/api/user/recent-view-mode`, `/api/user/{recent,folder}-zoom` |
 
 ---
 
