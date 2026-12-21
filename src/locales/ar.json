@@ -769,7 +769,7 @@
   "adminPeople": "الأشخاص",
   "peopleList": "قائمة الأشخاص",
   "peopleListDesc": "إدارة قائمة الأشخاص (LKP_PERSON) المتاحة للإشارة إليهم في الصور.",
-  "searchPeoplePlaceholder": "ابحث بالاسم الإنجليزي أو العربي...",
+  "searchPeoplePlaceholder": "ابحث بالاسم الإنجليزي أو العربي أو المسمى الوظيفي...",
   "addPerson": "إضافة شخص",
   "editPerson": "تعديل بيانات الشخص",
   "deletePerson": "حذف شخص",

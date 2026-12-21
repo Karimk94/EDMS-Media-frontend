@@ -195,6 +195,8 @@ EDMS Media frontend/
 │   │   ├── hooks/useTranslations.ts # i18n hook
 │   │   ├── login/page.tsx           # login route
 │   │   └── styles/                  # additional CSS
+│   ├── data/
+│   │   └── personSearchAliases.json # Titles and aliases mapped to LKP_PERSON names
 │   ├── hooks/                       # ~28 TanStack Query hooks (see Core Hooks)
 │   ├── interfaces/                  # TypeScript interfaces & props
 │   ├── lib/
@@ -340,7 +342,7 @@ All hooks live in `src/hooks/` and use TanStack Query. Each encapsulates a domai
 | `useFolderProcessingSummary` | Folder-level processing summary | `/api/folders/processing-summary` |
 | `useFolderMutations` | Create / rename / move / delete folders | `/api/folders/*` |
 | `useMoveModalFolders` | Folder picker for the move modal | `/api/folders` |
-| `usePersons` | Person list / search (for face & person filters) | `/api/persons` |
+| `usePersons` | Person list / search (for face & person filters); resolves titles from `personSearchAliases.json` | `/api/persons` |
 | `useTags` | All tags + per-doc tags; add/remove/shortlist (optimistic) | `/api/tags`, `/api/tags/{id}`, `/api/tags/shortlist` |
 | `useAnalysis` | Face analysis: analyze image, add face, add person, update abstract | `/api/analyze_image`, `/api/add_face`, `/api/add_person`, `/api/update_abstract` |
 | `useReviewStatus` | Review-status badges (optimistic) for docs & folders | `/api/documents/review-status`, `/api/documents/{id}/review-status`, `/api/folders/{id}/review-status` |
@@ -348,6 +350,8 @@ All hooks live in `src/hooks/` and use TanStack Query. Each encapsulates a domai
 | `useSystemOperations` | Clear cache, process uploaded docs, rerun analysis | `/api/clear_cache`, `/api/process_uploaded_documents`, `/api/documents/{id}/rerun-analysis` |
 | `useSecurity` | Trustees, update security, generate share link | `/api/document/{id}/trustees`, `/api/document/{id}/security`, `/api/share/generate` |
 | `useUpload` | Multi-file upload (XHR, progress, idempotency, retry) | `/api/upload_document` |
+
+`src/data/personSearchAliases.json` maps official role titles and transliteration variants to `LKP_PERSON` names. Matching is performed on complete comma-separated phrases so titles such as "Deputy Ruler" are not incorrectly matched to a shorter "Ruler" alias.
 | `useQuota` | User quota (remaining / total) | `/api/auth/user` |
 | `useDownload` | Blob download (with watermark) | `/api/document/{id}/download` |
 | `useUserPreferences` | Language / theme / view-mode preferences | `/api/auth/user` |

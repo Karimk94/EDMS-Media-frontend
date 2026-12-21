@@ -769,7 +769,7 @@
   "adminPeople": "People",
   "peopleList": "People List",
   "peopleListDesc": "Manage people from LKP_PERSON available for tagging in pictures.",
-  "searchPeoplePlaceholder": "Search by English or Arabic name...",
+  "searchPeoplePlaceholder": "Search by English or Arabic name or title...",
   "addPerson": "Add Person",
   "editPerson": "Edit Person",
   "deletePerson": "Delete Person",

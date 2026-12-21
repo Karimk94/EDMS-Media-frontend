@@ -1,6 +1,7 @@
 
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
+import { resolvePersonSearchTerms } from '../lib/personSearchAliases';
 
 export interface Person {
     id: string; // or number, based on usage it seems to be string in Option but might be number from API
@@ -41,7 +42,31 @@ interface GroupsResponse {
 
 // Fetchers
 export const fetchPersons = async (page: number, search: string, lang: string): Promise<PersonsResponse> => {
-    return apiClient.get(`/api/persons?page=${page}&search=${search}&lang=${lang}`);
+    const searchTerms = resolvePersonSearchTerms(search);
+    const responses = await Promise.all(searchTerms.map(async (searchTerm) => {
+        const params = new URLSearchParams({
+            page: String(page),
+            search: searchTerm,
+            lang,
+        });
+        return apiClient.get<PersonsResponse>(`/api/persons?${params.toString()}`);
+    }));
+
+    if (responses.length === 1) {
+        return responses[0];
+    }
+
+    const options = Array.from(
+        new Map(
+            responses.flatMap((response) => response.options)
+                .map((person) => [String(person.id), person])
+        ).values()
+    );
+
+    return {
+        options,
+        hasMore: responses.some((response) => response.hasMore),
+    };
 };
 
 export const fetchGroups = async (): Promise<Group[]> => {

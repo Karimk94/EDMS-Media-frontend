@@ -1,0 +1,363 @@
+{
+  "people": [
+    {
+      "name": "Mattar Al Tayer",
+      "aliases": [
+        "تشيرمان",
+        "معالي المدير العام",
+        "رئيس مجلس المديرين",
+        "المدير التنفيذي",
+        "Chairman",
+        "Director General",
+        "Chairman of the Board of Executive Directors"
+      ]
+    },
+    {
+      "name": "Mohamed bin Zayed Al Nahyan",
+      "searchTerms": [
+        "Mohamed bin Zayed Al Nahyan",
+        "Mohammed bin Zayed Al Nahyan"
+      ],
+      "aliases": [
+        "President of the UAE",
+        "President of the United Arab Emirates",
+        "UAE President",
+        "Ruler of Abu Dhabi",
+        "Mohamed bin Zayed Al Nahyan",
+        "Mohammed bin Zayed Al Nahyan",
+        "رئيس الدولة",
+        "رئيس دولة الإمارات العربية المتحدة",
+        "رئيس دولة الإمارات",
+        "حاكم أبوظبي",
+        "حاكم إمارة أبوظبي",
+        "محمد بن زايد آل نهيان"
+      ]
+    },
+    {
+      "name": "Mohammed bin Rashid Al Maktoum",
+      "searchTerms": [
+        "Mohammed bin Rashid Al Maktoum",
+        "Mohamed bin Rashid Al Maktoum"
+      ],
+      "aliases": [
+        "Vice President and Prime Minister of the UAE",
+        "UAE Vice President and Prime Minister",
+        "Prime Minister of the UAE",
+        "Ruler of Dubai",
+        "Mohammed bin Rashid Al Maktoum",
+        "Mohamed bin Rashid Al Maktoum",
+        "نائب رئيس الدولة رئيس مجلس الوزراء",
+        "رئيس مجلس الوزراء",
+        "حاكم دبي",
+        "حاكم إمارة دبي",
+        "محمد بن راشد آل مكتوم"
+      ]
+    },
+    {
+      "name": "Sultan bin Mohammed Al Qasimi",
+      "searchTerms": [
+        "Sultan bin Mohammed Al Qasimi",
+        "Sultan bin Mohammad Al Qasimi",
+        "Sultan bin Mohammed Al Qassimi"
+      ],
+      "aliases": [
+        "Ruler of Sharjah",
+        "Dr Sultan bin Mohammed Al Qasimi",
+        "Sultan bin Mohammed Al Qasimi",
+        "Sultan bin Mohammad Al Qasimi",
+        "حاكم الشارقة",
+        "حاكم إمارة الشارقة",
+        "سلطان بن محمد القاسمي",
+        "الشيخ الدكتور سلطان بن محمد القاسمي"
+      ]
+    },
+    {
+      "name": "Humaid bin Rashid Al Nuaimi",
+      "searchTerms": [
+        "Humaid bin Rashid Al Nuaimi",
+        "Humaid bin Rashid Al Nuami"
+      ],
+      "aliases": [
+        "Ruler of Ajman",
+        "Humaid bin Rashid Al Nuaimi",
+        "Humaid bin Rashid Al Nuami",
+        "حاكم عجمان",
+        "حاكم إمارة عجمان",
+        "حميد بن راشد النعيمي"
+      ]
+    },
+    {
+      "name": "Saud bin Rashid Al Mu'alla",
+      "searchTerms": [
+        "Saud bin Rashid Al Mu'alla",
+        "Saud bin Rashid Al Mualla"
+      ],
+      "aliases": [
+        "Ruler of Umm Al Quwain",
+        "Ruler of Umm Al Qaiwain",
+        "Saud bin Rashid Al Mu'alla",
+        "Saud bin Rashid Al Mualla",
+        "حاكم أم القيوين",
+        "حاكم إمارة أم القيوين",
+        "سعود بن راشد المعلا"
+      ]
+    },
+    {
+      "name": "Saud bin Saqr Al Qasimi",
+      "searchTerms": [
+        "Saud bin Saqr Al Qasimi",
+        "Saud bin Saqr Al Qassimi"
+      ],
+      "aliases": [
+        "Ruler of Ras Al Khaimah",
+        "Saud bin Saqr Al Qasimi",
+        "حاكم رأس الخيمة",
+        "حاكم إمارة رأس الخيمة",
+        "سعود بن صقر القاسمي"
+      ]
+    },
+    {
+      "name": "Hamad bin Mohammed Al Sharqi",
+      "searchTerms": [
+        "Hamad bin Mohammed Al Sharqi",
+        "Hamad bin Mohammad Al Sharqi"
+      ],
+      "aliases": [
+        "Ruler of Fujairah",
+        "Hamad bin Mohammed Al Sharqi",
+        "حاكم الفجيرة",
+        "حاكم إمارة الفجيرة",
+        "حمد بن محمد الشرقي"
+      ]
+    },
+    {
+      "name": "Khaled bin Mohamed bin Zayed Al Nahyan",
+      "searchTerms": [
+        "Khaled bin Mohamed bin Zayed Al Nahyan",
+        "Khaled bin Mohammed bin Zayed Al Nahyan",
+        "Khalid bin Mohamed bin Zayed Al Nahyan"
+      ],
+      "aliases": [
+        "Crown Prince of Abu Dhabi",
+        "Khaled bin Mohamed bin Zayed Al Nahyan",
+        "Khalid bin Mohamed bin Zayed Al Nahyan",
+        "ولي عهد أبوظبي",
+        "ولي عهد إمارة أبوظبي",
+        "خالد بن محمد بن زايد آل نهيان"
+      ]
+    },
+    {
+      "name": "Hamdan bin Mohammed bin Rashid Al Maktoum",
+      "searchTerms": [
+        "Hamdan bin Mohammed bin Rashid Al Maktoum",
+        "Hamdan bin Mohamed bin Rashid Al Maktoum"
+      ],
+      "aliases": [
+        "Crown Prince of Dubai",
+        "Crown Prince of Dubai and Chairman of the Dubai Executive Council",
+        "Hamdan bin Mohammed bin Rashid Al Maktoum",
+        "ولي عهد دبي",
+        "ولي عهد إمارة دبي",
+        "حمدان بن محمد بن راشد آل مكتوم"
+      ]
+    },
+    {
+      "name": "Sultan bin Mohammed bin Sultan Al Qasimi",
+      "searchTerms": [
+        "Sultan bin Mohammed bin Sultan Al Qasimi",
+        "Sultan bin Mohammad bin Sultan Al Qasimi",
+        "Sultan bin Mohammed bin Sultan Al Qassimi"
+      ],
+      "aliases": [
+        "Crown Prince of Sharjah",
+        "Crown Prince and Deputy Ruler of Sharjah",
+        "Sultan bin Mohammed bin Sultan Al Qasimi",
+        "ولي عهد الشارقة",
+        "ولي عهد إمارة الشارقة",
+        "ولي عهد الشارقة نائب حاكم الشارقة",
+        "سلطان بن محمد بن سلطان القاسمي"
+      ]
+    },
+    {
+      "name": "Ammar bin Humaid Al Nuaimi",
+      "searchTerms": [
+        "Ammar bin Humaid Al Nuaimi",
+        "Ammar bin Humaid Al Nuami"
+      ],
+      "aliases": [
+        "Crown Prince of Ajman",
+        "Ammar bin Humaid Al Nuaimi",
+        "ولي عهد عجمان",
+        "ولي عهد إمارة عجمان",
+        "عمار بن حميد النعيمي"
+      ]
+    },
+    {
+      "name": "Rashid bin Saud bin Rashid Al Mu'alla",
+      "searchTerms": [
+        "Rashid bin Saud bin Rashid Al Mu'alla",
+        "Rashid bin Saud bin Rashid Al Mualla"
+      ],
+      "aliases": [
+        "Crown Prince of Umm Al Quwain",
+        "Crown Prince of Umm Al Qaiwain",
+        "Rashid bin Saud bin Rashid Al Mu'alla",
+        "ولي عهد أم القيوين",
+        "ولي عهد إمارة أم القيوين",
+        "راشد بن سعود بن راشد المعلا"
+      ]
+    },
+    {
+      "name": "Mohammed bin Saud bin Saqr Al Qasimi",
+      "searchTerms": [
+        "Mohammed bin Saud bin Saqr Al Qasimi",
+        "Mohamed bin Saud bin Saqr Al Qasimi",
+        "Mohammed bin Saud bin Saqr Al Qassimi"
+      ],
+      "aliases": [
+        "Crown Prince of Ras Al Khaimah",
+        "Mohammed bin Saud bin Saqr Al Qasimi",
+        "ولي عهد رأس الخيمة",
+        "ولي عهد إمارة رأس الخيمة",
+        "محمد بن سعود بن صقر القاسمي"
+      ]
+    },
+    {
+      "name": "Mohammed bin Hamad bin Mohammed Al Sharqi",
+      "searchTerms": [
+        "Mohammed bin Hamad bin Mohammed Al Sharqi",
+        "Mohamed bin Hamad bin Mohammed Al Sharqi",
+        "Mohammed bin Hamad Al Sharqi"
+      ],
+      "aliases": [
+        "Crown Prince of Fujairah",
+        "Mohammed bin Hamad bin Mohammed Al Sharqi",
+        "Mohammed bin Hamad Al Sharqi",
+        "ولي عهد الفجيرة",
+        "ولي عهد إمارة الفجيرة",
+        "محمد بن حمد بن محمد الشرقي"
+      ]
+    },
+    {
+      "name": "Hazza bin Zayed Al Nahyan",
+      "aliases": [
+        "Hazza bin Zayed Al Nahyan",
+        "Hazza bin Zayed Deputy Ruler of Abu Dhabi",
+        "Deputy Ruler of Abu Dhabi Hazza bin Zayed",
+        "هزاع بن زايد آل نهيان",
+        "هزاع بن زايد نائب حاكم أبوظبي",
+        "نائب حاكم أبوظبي هزاع بن زايد"
+      ]
+    },
+    {
+      "name": "Tahnoun bin Zayed Al Nahyan",
+      "searchTerms": [
+        "Tahnoun bin Zayed Al Nahyan",
+        "Tahnoon bin Zayed Al Nahyan"
+      ],
+      "aliases": [
+        "Tahnoun bin Zayed Al Nahyan",
+        "Tahnoon bin Zayed Al Nahyan",
+        "Tahnoun bin Zayed Deputy Ruler of Abu Dhabi",
+        "Deputy Ruler of Abu Dhabi Tahnoun bin Zayed",
+        "طحنون بن زايد آل نهيان",
+        "طحنون بن زايد نائب حاكم أبوظبي",
+        "نائب حاكم أبوظبي طحنون بن زايد"
+      ]
+    },
+    {
+      "name": "Maktoum bin Mohammed bin Rashid Al Maktoum",
+      "searchTerms": [
+        "Maktoum bin Mohammed bin Rashid Al Maktoum",
+        "Maktoum bin Mohamed bin Rashid Al Maktoum"
+      ],
+      "aliases": [
+        "First Deputy Ruler of Dubai",
+        "1st Deputy Ruler of Dubai",
+        "Maktoum bin Mohammed bin Rashid Al Maktoum",
+        "النائب الأول لحاكم دبي",
+        "النائب الأول لحاكم إمارة دبي",
+        "مكتوم بن محمد بن راشد آل مكتوم"
+      ]
+    },
+    {
+      "name": "Ahmed bin Mohammed bin Rashid Al Maktoum",
+      "searchTerms": [
+        "Ahmed bin Mohammed bin Rashid Al Maktoum",
+        "Ahmed bin Mohamed bin Rashid Al Maktoum",
+        "Ahmad bin Mohammed bin Rashid Al Maktoum"
+      ],
+      "aliases": [
+        "Second Deputy Ruler of Dubai",
+        "2nd Deputy Ruler of Dubai",
+        "Ahmed bin Mohammed bin Rashid Al Maktoum",
+        "النائب الثاني لحاكم دبي",
+        "النائب الثاني لحاكم إمارة دبي",
+        "أحمد بن محمد بن راشد آل مكتوم"
+      ]
+    },
+    {
+      "name": "Abdullah bin Salem bin Sultan Al Qasimi",
+      "searchTerms": [
+        "Abdullah bin Salem bin Sultan Al Qasimi",
+        "Abdullah bin Salem bin Sultan Al Qassimi",
+        "Abdulla bin Salem bin Sultan Al Qasimi"
+      ],
+      "aliases": [
+        "Abdullah bin Salem Deputy Ruler of Sharjah",
+        "Deputy Ruler of Sharjah Abdullah bin Salem",
+        "Abdullah bin Salem bin Sultan Al Qasimi",
+        "عبدالله بن سالم بن سلطان القاسمي",
+        "عبدالله بن سالم نائب حاكم الشارقة",
+        "نائب حاكم الشارقة عبدالله بن سالم"
+      ]
+    },
+    {
+      "name": "Sultan bin Ahmed bin Sultan Al Qasimi",
+      "searchTerms": [
+        "Sultan bin Ahmed bin Sultan Al Qasimi",
+        "Sultan bin Ahmad bin Sultan Al Qasimi",
+        "Sultan bin Ahmed bin Sultan Al Qassimi"
+      ],
+      "aliases": [
+        "Sultan bin Ahmed Deputy Ruler of Sharjah",
+        "Deputy Ruler of Sharjah Sultan bin Ahmed",
+        "Sultan bin Ahmed bin Sultan Al Qasimi",
+        "سلطان بن أحمد بن سلطان القاسمي",
+        "سلطان بن أحمد نائب حاكم الشارقة",
+        "نائب حاكم الشارقة سلطان بن أحمد"
+      ]
+    },
+    {
+      "name": "Nasser bin Rashid Al Nuaimi",
+      "searchTerms": [
+        "Nasser bin Rashid Al Nuaimi",
+        "Nasser bin Rashid Al Nuami",
+        "Nasir bin Rashid Al Nuaimi"
+      ],
+      "aliases": [
+        "Deputy Ruler of Ajman",
+        "Nasser bin Rashid Al Nuaimi",
+        "نائب حاكم عجمان",
+        "نائب حاكم إمارة عجمان",
+        "ناصر بن راشد النعيمي"
+      ]
+    },
+    {
+      "name": "Ahmed bin Saud bin Rashid Al Mu'alla",
+      "searchTerms": [
+        "Ahmed bin Saud bin Rashid Al Mu'alla",
+        "Ahmed bin Saud bin Rashid Al Mualla",
+        "Ahmad bin Saud bin Rashid Al Mualla"
+      ],
+      "aliases": [
+        "Deputy Ruler of Umm Al Quwain",
+        "Deputy Ruler of Umm Al Qaiwain",
+        "Ahmed bin Saud bin Rashid Al Mu'alla",
+        "نائب حاكم أم القيوين",
+        "نائب حاكم إمارة أم القيوين",
+        "أحمد بن سعود بن راشد المعلا"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
+import { resolvePersonSearchTerms } from '../lib/personSearchAliases';
 
 export interface EdmsUser {
     username: string;
@@ -645,14 +646,34 @@ export function useAdmin() {
     ) => useQuery({
         queryKey: ['adminPersons', page, search, sortBy, sortOrder],
         queryFn: async (): Promise<LkpPersonsResponse> => {
-            const params = new URLSearchParams({
-                search,
-                page: String(page),
-                limit: '20',
-                sort_by: sortBy,
-                sort_order: sortOrder,
-            });
-            return apiClient.get(`/api/admin/persons?${params.toString()}`);
+            const searchTerms = resolvePersonSearchTerms(search);
+            const responses = await Promise.all(searchTerms.map(async (searchTerm) => {
+                const params = new URLSearchParams({
+                    search: searchTerm,
+                    page: String(page),
+                    limit: '20',
+                    sort_by: sortBy,
+                    sort_order: sortOrder,
+                });
+                return apiClient.get<LkpPersonsResponse>(`/api/admin/persons?${params.toString()}`);
+            }));
+
+            if (responses.length === 1) {
+                return responses[0];
+            }
+
+            const persons = Array.from(
+                new Map(
+                    responses.flatMap((response) => response.persons)
+                        .map((person) => [person.system_id, person])
+                ).values()
+            );
+
+            return {
+                persons,
+                total: persons.length,
+                has_more: responses.some((response) => response.has_more),
+            };
         },
         enabled,
         placeholderData: (previousData) => previousData,
