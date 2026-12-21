@@ -4,6 +4,7 @@ import { DocumentItemSkeleton } from './DocumentItemSkeleton';
 import { DocumentCollage } from './DocumentCollage';
 import { useDocumentTagsBatch } from '../../hooks/useDocumentTagsBatch';
 import { useDocumentGroups } from '../../hooks/useDocumentGroups';
+import { getRecentGridStyle } from '../../lib/recentZoom';
 
 import { DocumentListProps } from '../../interfaces/PropsInterfaces';
 
@@ -16,6 +17,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
   processingDocs,
   enableCollage = false,
   showFavoriteButton = true,
+  gridZoom,
 
   lang,
   t
@@ -46,7 +48,12 @@ export const DocumentList: React.FC<DocumentListProps> = ({
   }, [groups]);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-8">
+    <div
+      className={gridZoom === undefined
+        ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-8'
+        : 'recent-document-grid grid gap-x-4 gap-y-8'}
+      style={gridZoom === undefined ? undefined : getRecentGridStyle(gridZoom)}
+    >
       {isLoading
         ? Array.from({ length: 10 }).map((_, index) => <DocumentItemSkeleton key={index} />)
         : enableCollage ? uniqueGroups.map((group) => {

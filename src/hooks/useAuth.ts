@@ -13,6 +13,8 @@ interface User {
     is_ems_admin_group_member?: boolean;
     is_upper_admin?: boolean;
     view_mode?: 'grid' | 'list';
+    recent_zoom?: number;
+    folder_zoom?: number;
     tab_permissions?: { tab_key: string; can_read: boolean; can_write: boolean }[];
 }
 

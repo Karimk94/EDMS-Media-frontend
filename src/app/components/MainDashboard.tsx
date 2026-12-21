@@ -11,6 +11,7 @@ import { useDocuments } from '../../hooks/useDocuments';
 import type { Person } from '../../hooks/usePersons';
 import { useProcessingStatus } from '../../hooks/useProcessingStatus';
 import { useReviewStatus } from '../../hooks/useReviewStatus';
+import { useFolderZoomPreference, useRecentZoomPreference } from '../../hooks/useRecentZoomPreference';
 import { useClearCache, useProcessDocuments } from '../../hooks/useSystemOperations';
 import { UploadableFile } from '../../interfaces';
 import { PersonOption } from '../../models/PersonOption';
@@ -22,6 +23,7 @@ import { DocumentList } from './DocumentList';
 import { DocumentModals } from './DocumentModals';
 import { FilterBar } from './FilterBar';
 import { Folders } from './Folders';
+import { GridZoomControls } from './GridZoomControls';
 import { Header } from './Header';
 import { Pagination } from './Pagination';
 import { PeopleBrowser } from './PeopleBrowser';
@@ -29,6 +31,9 @@ import { Sidebar } from './Sidebar';
 import { SidebarSkeleton } from './SidebarSkeleton';
 import { Spinner, PageSpinner } from './Spinner';
 import { stripBasePath, withBasePath } from '../../lib/basePath';
+import {
+    getRecentGridStyle,
+} from '../../lib/recentZoom';
 
 // Lazy-loaded modals — only loaded on user interaction
 const UploadModal = React.lazy(() => import('./UploadModal').then(m => ({ default: m.UploadModal })));
@@ -111,11 +116,38 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
     const lang = currentLang;
     const theme = currentTheme;
     const t = useTranslations(lang);
+    const { showToast } = useToast();
+    const {
+        zoom: recentZoom,
+        isSaving: isRecentZoomSaving,
+        zoomIn: zoomRecentIn,
+        zoomOut: zoomRecentOut,
+        resetZoom: resetRecentZoom,
+    } = useRecentZoomPreference(
+        user?.recent_zoom,
+        () => showToast(t('failedToSaveRecentZoom'), 'error'),
+    );
+    const {
+        zoom: folderZoom,
+        isSaving: isFolderZoomSaving,
+        zoomIn: zoomFolderIn,
+        zoomOut: zoomFolderOut,
+        resetZoom: resetFolderZoom,
+    } = useFolderZoomPreference(
+        user?.folder_zoom,
+        () => showToast(t('failedToSaveFolderZoom'), 'error'),
+    );
+    const documentGridZoom = activeSection === 'recent'
+        ? recentZoom
+        : activeSection === 'folders' && activeFolder
+            ? folderZoom
+            : undefined;
 
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [initialLoadDone, setInitialLoadDone] = useState(false);
     const [isPageChanging, setIsPageChanging] = useState(false);
     const [isSearching, setIsSearching] = useState(false);
+    const mainRef = useRef<HTMLElement>(null);
     
     // Track previous isFetching state to detect the falling edge (fetching → not fetching)
     const wasFetchingRef = useRef(false);
@@ -215,9 +247,38 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
 
     const clearCacheMutation = useClearCache();
     const processDocumentsMutation = useProcessDocuments();
-    const { showToast } = useToast();
-
     useEffect(() => { setActiveSection(initialSection); }, [initialSection]);
+
+    useEffect(() => {
+        const main = mainRef.current;
+        if (!main || (activeSection !== 'recent' && !(activeSection === 'folders' && activeFolder))) {
+            return;
+        }
+
+        const handleZoomWheel = (event: WheelEvent) => {
+            if (!(event.ctrlKey || event.metaKey) || event.deltaY === 0) {
+                return;
+            }
+
+            event.preventDefault();
+            if (event.deltaY < 0) {
+                if (activeSection === 'recent') {
+                    zoomRecentIn();
+                } else {
+                    zoomFolderIn();
+                }
+            } else {
+                if (activeSection === 'recent') {
+                    zoomRecentOut();
+                } else {
+                    zoomFolderOut();
+                }
+            }
+        };
+
+        main.addEventListener('wheel', handleZoomWheel, { passive: false });
+        return () => main.removeEventListener('wheel', handleZoomWheel);
+    }, [activeFolder, activeSection, zoomFolderIn, zoomFolderOut, zoomRecentIn, zoomRecentOut]);
 
     // Auth redirect
     useEffect(() => {
@@ -290,6 +351,37 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         setSearchTerm('');
         setPersonCondition('any');
         handleClearFilters();
+    };
+
+    const handleRecentZoomKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+        const isZoomableDocumentGrid = activeSection === 'recent'
+            || (activeSection === 'folders' && Boolean(activeFolder));
+        if (!isZoomableDocumentGrid || !(event.ctrlKey || event.metaKey)) {
+            return;
+        }
+
+        if (event.key === '+' || event.key === '=') {
+            event.preventDefault();
+            if (activeSection === 'recent') {
+                zoomRecentIn();
+            } else {
+                zoomFolderIn();
+            }
+        } else if (event.key === '-' || event.key === '_') {
+            event.preventDefault();
+            if (activeSection === 'recent') {
+                zoomRecentOut();
+            } else {
+                zoomFolderOut();
+            }
+        } else if (event.key === '0') {
+            event.preventDefault();
+            if (activeSection === 'recent') {
+                resetRecentZoom();
+            } else {
+                resetFolderZoom();
+            }
+        }
     };
 
     const confirmClearCache = async () => {
@@ -437,7 +529,14 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
                             <Spinner size="sm" label={t('loading')} />
                         </div>
                     ) : null}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-8">
+                    <div
+                        className={documentGridZoom !== undefined
+                            ? 'recent-document-grid grid gap-x-4 gap-y-8'
+                            : 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-8'}
+                        style={documentGridZoom !== undefined
+                            ? getRecentGridStyle(documentGridZoom)
+                            : undefined}
+                    >
                         {Array.from({ length: 15 }).map((_, index) => (
                             <DocumentItemSkeleton key={index} />
                         ))}
@@ -530,6 +629,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
                     isLoading={false}
                     processingDocs={processingDocs}
                     enableCollage={false}
+                    gridZoom={documentGridZoom}
                     lang={lang}
                     t={t}
                 />
@@ -577,7 +677,12 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
                         />
                     )}
 
-                    <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-[#1f1f1f] text-gray-900 dark:text-gray-100 p-4 sm:p-6 lg:p-8 min-w-0 relative">
+                    <main
+                        ref={mainRef}
+                        tabIndex={-1}
+                        onKeyDown={handleRecentZoomKeyDown}
+                        className="flex-1 overflow-y-auto bg-gray-50 dark:bg-[#1f1f1f] text-gray-900 dark:text-gray-100 p-4 sm:p-6 lg:p-8 min-w-0 relative outline-none"
+                    >
                         
                         {!isPeopleDirectory && (
                             <FilterBar
@@ -592,6 +697,17 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
                                 hasActiveFilters={hasActiveFilters} onClearFilters={handleClearFilters}
                                 onPageReset={() => setCurrentPage(1)}
                                 t={t} lang={lang} theme={theme}
+                                zoomControls={documentGridZoom !== undefined ? (
+                                    <GridZoomControls
+                                        zoom={documentGridZoom}
+                                        isSaving={activeSection === 'recent' ? isRecentZoomSaving : isFolderZoomSaving}
+                                        onZoomIn={activeSection === 'recent' ? zoomRecentIn : zoomFolderIn}
+                                        onZoomOut={activeSection === 'recent' ? zoomRecentOut : zoomFolderOut}
+                                        onReset={activeSection === 'recent' ? resetRecentZoom : resetFolderZoom}
+                                        labelKey={activeSection === 'recent' ? 'recentZoom' : 'folderZoom'}
+                                        t={t}
+                                    />
+                                ) : undefined}
                             />
                         )}
 
