@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
 import { withBasePath } from '../lib/basePath';
 import { hasSameQueryCriteria } from '../lib/queryData';
+import { resolvePersonSearchAlias } from '../lib/personSearchAliases';
 import { FolderItem } from './useFolderContents';
 import { PersonOption } from '../models/PersonOption';
 
@@ -132,7 +133,7 @@ export function useFolderContentSearch({
             params.append('scope', 'folders');
             params.append('lang', lang);
 
-            if (searchTerm) params.append('search', searchTerm);
+            if (searchTerm) params.append('search', resolvePersonSearchAlias(searchTerm));
             if (reviewStatus) params.append('review_status', reviewStatus);
             if (mediaType) params.append('media_type', mediaType);
 

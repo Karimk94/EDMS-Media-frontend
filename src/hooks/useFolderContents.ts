@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
 import { withBasePath } from '../lib/basePath';
 import { hasSameQueryCriteria } from '../lib/queryData';
+import { resolvePersonSearchAlias } from '../lib/personSearchAliases';
 
 export interface FolderItem {
     id: string | number;
@@ -70,7 +71,7 @@ export function useFolderContents({
             else if (parentId === 'files') params.append('media_type', 'pdf');
 
             if (searchTerm) {
-                params.append('search', searchTerm);
+                params.append('search', resolvePersonSearchAlias(searchTerm));
                 params.append('folders_only', 'true');
             }
             if (reviewStatus) params.append('review_status', reviewStatus);

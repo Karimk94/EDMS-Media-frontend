@@ -7,6 +7,7 @@
  * - AbortSignal support for request cancellation
  */
 import { stripBasePath, withBasePath } from './basePath';
+import { normalizeApiTextFields } from './apiText';
 
 function redirectToLoginIfNeeded(): void {
     if (typeof window === 'undefined') return;
@@ -179,7 +180,7 @@ async function handleResponse(response: Response): Promise<any> {
         return response;
     }
 
-    return response.json();
+    return normalizeApiTextFields(await response.json());
 }
 
 // --- API Client ---

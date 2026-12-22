@@ -36,6 +36,7 @@ import { stripBasePath, withBasePath } from '../../lib/basePath';
 import {
     getRecentGridStyle,
 } from '../../lib/recentZoom';
+import { getRecentViewPageSize } from '../../lib/recentViewMode';
 
 // Lazy-loaded modals — only loaded on user interaction
 const UploadModal = React.lazy(() => import('./UploadModal').then(m => ({ default: m.UploadModal })));
@@ -154,6 +155,9 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         : activeSection === 'folders' && activeFolder
             ? folderZoom
             : undefined;
+    const documentsPageSize = activeSection === 'recent'
+        ? getRecentViewPageSize(recentViewMode)
+        : 20;
 
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [initialLoadDone, setInitialLoadDone] = useState(false);
@@ -199,7 +203,8 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         dateFrom, dateTo, selectedPerson, personCondition,
         selectedTags, selectedYears, filterMediaType, lang,
         reviewStatus: mustFilterCompleted ? 'verified' : null,
-        isEnabled: !!user && !isPeopleDirectory
+        isEnabled: !!user && !isPeopleDirectory,
+        pageSize: documentsPageSize
     });
 
     const documents = documentsData?.documents || [];
@@ -364,6 +369,11 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
         setSearchTerm('');
         setPersonCondition('any');
         handleClearFilters();
+    };
+
+    const handleRecentViewModeChange = (mode: 'grid' | 'compact' | 'list') => {
+        setCurrentPage(1);
+        void updateRecentViewMode(mode);
     };
 
     const handleRecentZoomKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
@@ -544,7 +554,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
                     ) : null}
                     {activeSection === 'recent' && recentViewMode === 'list' ? (
                         <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                            {Array.from({ length: 10 }).map((_, index) => (
+                            {Array.from({ length: documentsPageSize }).map((_, index) => (
                                 <DocumentItemSkeleton key={index} variant="list" />
                             ))}
                         </div>
@@ -560,7 +570,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
                                   )
                                 : undefined}
                         >
-                            {Array.from({ length: 15 }).map((_, index) => (
+                            {Array.from({ length: documentsPageSize }).map((_, index) => (
                                 <DocumentItemSkeleton
                                     key={index}
                                     variant={activeSection === 'recent' ? recentViewMode : 'grid'}
@@ -730,7 +740,7 @@ export function MainDashboard({ initialSection = 'recent', initialFolderId = nul
                                         <RecentViewModeControls
                                             viewMode={recentViewMode}
                                             isSaving={isRecentViewModeSaving}
-                                            onChange={(mode) => { void updateRecentViewMode(mode); }}
+                                            onChange={handleRecentViewModeChange}
                                             t={t}
                                         />
                                         {recentViewMode !== 'list' && (

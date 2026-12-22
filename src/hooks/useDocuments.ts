@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Document } from '../models/Document';
 import { PersonOption } from '../models/PersonOption';
 import { apiClient } from '../lib/apiClient';
+import { resolvePersonSearchAlias } from '../lib/personSearchAliases';
 import { hasSameQueryCriteria } from '../lib/queryData';
 
 type ActiveSection = 'recent' | 'favorites' | 'folders' | 'people' | 'profilesearch';
@@ -21,6 +22,7 @@ interface UseDocumentsParams {
     lang: 'en' | 'ar';
     reviewStatus?: 'verified' | null;
     isEnabled?: boolean;
+    pageSize?: number;
 }
 
 interface DocumentsResponse {
@@ -58,7 +60,8 @@ export function useDocuments({
     filterMediaType,
     lang,
     reviewStatus,
-    isEnabled = true
+    isEnabled = true,
+    pageSize = 20
 }: UseDocumentsParams) {
     const selectedPersonKey = JSON.stringify(selectedPerson);
     const queryKey = [
@@ -75,7 +78,8 @@ export function useDocuments({
         selectedYears,
         filterMediaType,
         lang,
-        reviewStatus
+        reviewStatus,
+        pageSize
     ] as const;
 
     return useQuery({
@@ -88,10 +92,10 @@ export function useDocuments({
 
             const params = new URLSearchParams();
             params.append('page', String(currentPage));
-            params.append('pageSize', '20');
+            params.append('pageSize', String(pageSize));
             params.append('lang', lang);
 
-            if (searchTerm) params.append('search', searchTerm);
+            if (searchTerm) params.append('search', resolvePersonSearchAlias(searchTerm));
             if (reviewStatus) params.append('review_status', reviewStatus);
             if (selectedPerson && selectedPerson.length > 0) {
                 const personNames = selectedPerson
